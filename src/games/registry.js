@@ -6,5 +6,5 @@ export const GAMES = [
   { id: 'neon-rush', title: 'Neon Rush', genre: 'Corrida', levels: 4, ready: false, color: '#ff3ea5' },
   { id: 'snake-quest', title: 'Snake Quest', genre: 'Arcade', levels: 5, ready: false, color: '#4ade80' },
   { id: 'brick-breaker', title: 'Brick Breaker', genre: 'Arcade', levels: 5, ready: false, color: '#ffd23f' },
-  { id: 'star-defender', title: 'Star Defender', genre: 'Nave', levels: 4, ready: false, color: '#b05cff' },
+  { id: 'star-defender', title: 'Star Defender', genre: 'Nave', levels: 4, ready: true, color: '#b05cff' },
 ];

@@ -9,7 +9,8 @@ Portal de minijogos retrô **offline**, com jogos originais em gêneros clássic
 | Block Drop | Puzzle de blocos que caem, 5 fases | ✅ jogável |
 | Pixel Jumper | Plataforma com rolagem lateral, 4 fases + chefe | ✅ jogável |
 | Neon Rush | Corrida | em breve |
-| Snake Quest, Brick Breaker, Star Defender | Arcade | em breve |
+| Star Defender | Nave com rolagem lateral, 4 setores com chefes | ✅ jogável |
+| Snake Quest, Brick Breaker | Arcade | em breve |
 
 Próximos passos em [docs/ROADMAP.md](docs/ROADMAP.md); ideias guardadas para depois em [docs/BACKLOG.md](docs/BACKLOG.md).
 
@@ -55,7 +56,8 @@ Depois, abra http://localhost:8080/portal/
 |---|---|---|
 | Mover | setas / WASD | direcional ou analógico |
 | Confirmar / girar / pular | Z, Enter, ↑ (pular também com Espaço) | A |
-| Girar ao contrário / correr | X (segurar para correr no Pixel Jumper) | B |
+| Girar ao contrário / correr / bomba | X (correr no Pixel Jumper, bomba no Star Defender) | B |
+| Atirar (Star Defender) | segurar Z ou Espaço | A / X |
 | Queda instantânea | Espaço | X / Y |
 | Pausa / voltar | Esc | Start / Select |
 | Tela cheia | F | — |

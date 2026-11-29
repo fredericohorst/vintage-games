@@ -106,6 +106,14 @@ const SFX = {
   bossHit: () => { noise(0.1, { vol: 0.2 }); tone(200, 0.2, { vol: 0.18, slide: 70 }); },
   bossDie: () => { noise(0.8, { vol: 0.25 }); arp([392, 330, 262, 196, 131], 0.12, { vol: 0.15 }); },
   die: () => arp([494, 392, 330, 262, 196, 147], 0.09, { type: 'triangle', vol: 0.3 }),
+  // nave
+  shoot: () => tone(880, 0.04, { vol: 0.04, slide: 600 }),
+  hit: () => tone(220, 0.03, { vol: 0.07 }),
+  boom: () => { noise(0.15, { vol: 0.14 }); tone(150, 0.12, { type: 'triangle', vol: 0.2, slide: 50 }); },
+  bigboom: () => { noise(0.7, { vol: 0.3 }); tone(100, 0.6, { type: 'triangle', vol: 0.35, slide: 30 }); },
+  bomb: () => { noise(0.5, { vol: 0.25 }); arp([1047, 784, 523, 262], 0.06, { vol: 0.15 }); },
+  power: () => arp([523, 659, 784, 1047], 0.04, { vol: 0.14 }),
+  alarm: () => arp([880, 660, 880, 660, 880, 660], 0.14, { vol: 0.12 }),
 };
 
 export function sfx(name) {

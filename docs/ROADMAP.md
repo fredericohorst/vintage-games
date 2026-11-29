@@ -23,9 +23,9 @@ Pip, um robozinho, em 5 fases: Prado, Floresta (molas), Caverna (morcegos e bloc
 - 3 a 4 pistas; é preciso terminar entre os 3 primeiros para liberar a próxima.
 
 ### ⬜ M4: Arcades rápidos
+- ✅ **Star Defender**: nave com rolagem lateral em 4 setores (Cinturão, Nebulosa, Estação e Núcleo), com ondas definidas em `levels.js` e um chefe por setor (Mineradora, Medusa, Fortaleza e Nave-mãe, esta em 2 fases). Tem arma com 3 níveis, escudo, bombas e power-ups.
 - **Snake Quest**: um labirinto diferente em cada fase.
 - **Brick Breaker**: layouts e power-ups.
-- **Star Defender**: ondas de inimigos e um chefe por setor.
 
 ## Depois
 - Testar com um controle real (Xbox/PS) e ajustar o mapeamento em `input.js`.

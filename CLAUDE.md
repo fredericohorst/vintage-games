@@ -39,6 +39,7 @@ Portal de minijogos retrô offline para macOS: app Electron que carrega jogos em
 ## Armadilhas conhecidas
 - O npm 11+ pode não rodar o script de instalação do Electron. Se `node_modules/electron/dist` não existir, rode `node node_modules/electron/install.js`.
 - No navegador embutido com o painel oculto, `requestAnimationFrame` para. Abra a página com `?debug`: o loop passa a usar timer, e o Pixel Jumper expõe `window.pj` (`state`, `start(n)`, `teleport(col, linha)`). Para segurar teclas, dispare `KeyboardEvent('keydown', {code})` e depois o `keyup`. Os jogos rodam em tempo real: pause (Esc) antes de analisar uma captura.
+- Star Defender com `?debug` expõe `window.sd` (`state`, `start(n)`, `skipToBoss()`, `hit()`). Testes longos (lutas com chefe) estouram o limite de 45 s da ferramenta de JS: rode o robô numa IIFE assíncrona, guarde os resultados em `window` e consulte depois.
 - Pixel Jumper: o pulo sobe no máximo 3 tiles (9 com mola). Uma plataforma precisa estar no máximo 3 linhas acima do chão de onde se pula: com chão na linha 12, a plataforma vai na linha 9 ou abaixo.
 - Para testar sem depender da sorte, sobrescreva `Math.random` antes de `startLevel` (ele é usado no saco de peças e nos buracos do entulho).
 - O progresso do app (Electron, origem `app://`) e o do navegador (localhost) ficam em lugares separados. Nunca apague o save do app do usuário em testes; no navegador, limpe o `localStorage` ao terminar.
