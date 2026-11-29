@@ -1,0 +1,37 @@
+{
+  "name": "vintage-games",
+  "productName": "Vintage Games",
+  "version": "0.1.0",
+  "description": "Portal de minijogos retrô offline",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac",
+    "web": "python3 -m http.server 8080 --directory src",
+    "icon": "python3 scripts/make-icon.py"
+  },
+  "build": {
+    "appId": "local.vintage-games",
+    "productName": "Vintage Games",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "src/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.games",
+      "target": "dir",
+      "icon": "build/icon.icns",
+      "identity": "-",
+      "hardenedRuntime": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

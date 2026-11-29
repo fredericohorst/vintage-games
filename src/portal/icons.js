@@ -1,0 +1,92 @@
+// Miniaturas animadas de cada jogo, desenhadas em código (área de 84x26).
+import { rect, block } from '../engine/render.js';
+
+const ICONS = {
+  'block-drop'(ctx, x, y, t) {
+    const cols = ['#33d6ff', '#ffd23f', '#b05cff', '#4ade80', '#ff4d6d', '#3b82f6', '#ff9f1c'];
+    const pile = [
+      [0, 3, 1], [1, 3, 1], [2, 3, 4], [3, 3, 4], [5, 3, 0], [6, 3, 0], [7, 3, 0], [8, 3, 0],
+      [0, 2, 1], [1, 2, 3], [5, 2, 6], [6, 2, 6], [7, 2, 2], [8, 2, 5],
+      [0, 1, 3], [8, 1, 5],
+    ];
+    const ox = x + 15;
+    for (const [c, r, k] of pile) block(ctx, ox + c * 6, y + 2 + r * 6, 6, cols[k]);
+    const fy = ((t >> 2) % 22) - 6; // T caindo no buraco
+    for (const [c, r] of [[2, 0], [3, 0], [4, 0], [3, 1]]) {
+      const yy = y + 2 + Math.min(fy, 8) + r * 6;
+      if (yy >= y) block(ctx, ox + c * 6, yy, 6, cols[2]);
+    }
+  },
+
+  'pixel-jumper'(ctx, x, y, t) {
+    rect(ctx, x, y + 22, 84, 4, '#4ade80');
+    rect(ctx, x, y + 23, 84, 3, '#7c4a1e');
+    rect(ctx, x + 50, y + 12, 22, 3, '#c2410c');
+    const jump = Math.abs(Math.sin(t / 14)) * 10;
+    const px = x + 20, py = y + 14 - jump;
+    rect(ctx, px, py, 6, 8, '#ff4d6d');
+    rect(ctx, px + 1, py + 1, 4, 2, '#ffe0bd');
+    rect(ctx, px + 3, py + 1, 1, 1, '#000');
+    if ((t >> 4) % 2) rect(ctx, x + 60, y + 6, 3, 4, '#ffd23f');
+    else rect(ctx, x + 61, y + 6, 1, 4, '#ffd23f');
+  },
+
+  'neon-rush'(ctx, x, y, t) {
+    rect(ctx, x + 34, y + 2, 16, 8, '#ff9f1c');
+    rect(ctx, x + 34, y + 6, 16, 1, '#1a0b2e');
+    rect(ctx, x, y + 10, 84, 1, '#ff3ea5');
+    for (let r = 0; r < 15; r++) {
+      const half = 4 + r * 2.4;
+      const cx = x + 42;
+      rect(ctx, cx - half, y + 11 + r, half * 2, 1, r % 2 ? '#2a1450' : '#24103f');
+      rect(ctx, cx - half - 1, y + 11 + r, 1, 1, '#33d6ff');
+      rect(ctx, cx + half, y + 11 + r, 1, 1, '#33d6ff');
+      if (((r + (t >> 2)) % 4) < 2) rect(ctx, cx, y + 11 + r, 1, 1, '#ffffff');
+    }
+    rect(ctx, x + 38, y + 20, 8, 4, '#ff4d6d');
+    rect(ctx, x + 39, y + 19, 6, 1, '#ffd23f');
+  },
+
+  'snake-quest'(ctx, x, y, t) {
+    rect(ctx, x + 2, y + 1, 80, 1, '#2f6b3f');
+    rect(ctx, x + 2, y + 24, 80, 1, '#2f6b3f');
+    const len = 9;
+    const head = (t >> 3) % 40;
+    for (let i = 0; i < len; i++) {
+      const p = head - i;
+      const sx = x + 10 + ((p + 40) % 40) * 1.6;
+      const sy = y + 12 + Math.round(Math.sin((p + 40) / 3) * 4);
+      rect(ctx, Math.floor(sx / 4) * 4, Math.floor(sy / 4) * 4, 4, 4, i ? '#4ade80' : '#bbf7d0');
+    }
+    rect(ctx, x + 70, y + 8, 4, 4, '#ff4d6d');
+  },
+
+  'brick-breaker'(ctx, x, y, t) {
+    const cols = ['#ff4d6d', '#ff9f1c', '#ffd23f', '#4ade80'];
+    for (let r = 0; r < 4; r++)
+      for (let c = 0; c < 8; c++) if ((r * 3 + c) % 5) rect(ctx, x + 3 + c * 10, y + 1 + r * 4, 9, 3, cols[r]);
+    const bx = x + 42 + Math.sin(t / 20) * 30;
+    const by = y + 18 + Math.cos(t / 9) * 2;
+    rect(ctx, bx, by, 2, 2, '#ffffff');
+    rect(ctx, x + 32 + Math.sin(t / 20) * 26, y + 23, 18, 2, '#33d6ff');
+  },
+
+  'star-defender'(ctx, x, y, t) {
+    for (let i = 0; i < 14; i++) {
+      const sx = x + ((i * 37 - t * (1 + (i % 3))) % 84 + 84) % 84;
+      rect(ctx, sx, y + ((i * 11) % 24) + 1, 1, 1, i % 3 ? '#6b7280' : '#ffffff');
+    }
+    const sy = y + 11 + Math.round(Math.sin(t / 16) * 4);
+    rect(ctx, x + 10, sy, 10, 4, '#b05cff');
+    rect(ctx, x + 20, sy + 1, 4, 2, '#e9d5ff');
+    rect(ctx, x + 8, sy - 2, 4, 8, '#7c3aed');
+    if ((t >> 3) % 2) rect(ctx, x + 28 + ((t * 2) % 30), sy + 1, 4, 1, '#ffd23f');
+    rect(ctx, x + 66, y + 9, 8, 6, '#4ade80');
+    rect(ctx, x + 64, y + 11, 2, 2, '#4ade80');
+    rect(ctx, x + 68, y + 11, 2, 2, '#000');
+  },
+};
+
+export function drawIcon(ctx, id, x, y, t) {
+  ICONS[id]?.(ctx, x, y, t);
+}
