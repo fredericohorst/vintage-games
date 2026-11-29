@@ -27,6 +27,24 @@ Pip, um robozinho, em 5 fases: Prado, Floresta (molas), Caverna (morcegos e bloc
 - **Snake Quest**: um labirinto diferente em cada fase.
 - **Brick Breaker**: layouts e power-ups.
 
+### ⬜ M5: Linux
+O código dos jogos já roda igual em qualquer sistema; falta só empacotar.
+- Adicionar alvos Linux no `electron-builder` (`AppImage`, que roda sem instalar, e `.deb`) com o ícone em PNG.
+- O build precisa rodar num Linux (máquina, VM ou Docker com a imagem `electronuserland/builder`) ou num GitHub Actions com `ubuntu-latest`. Gerar o pacote Linux no Mac não é confiável.
+- Conferir controle (Gamepad API) e áudio numa distro comum (Ubuntu/Fedora).
+- Pronto quando: o AppImage abre o portal offline, salva os perfis e roda os jogos num Linux de verdade.
+
+### ⬜ M6: Android
+O Electron não roda no Android, então o caminho é outro: empacotar a mesma pasta `src/` com o **Capacitor**, que gera um app Android nativo com os arquivos dentro e funciona offline. O código dos jogos é reaproveitado sem mudanças.
+- **Controles de toque:** um direcional e botões A/B/Start na tela que disparam as mesmas ações do `input.js`. Os jogos não mudam; só aparece a camada de toque quando não há teclado nem controle.
+- **Controle Bluetooth:** testar a Gamepad API dentro do WebView do Android.
+- **Tela:** forçar paisagem, ajustar a escala inteira para telas de celular e lidar com o entalhe da câmera (safe area).
+- **Ciclo de vida:** pausar o jogo e a música quando o app vai para segundo plano.
+- **Teclado na tela para nomes:** o de `profiles.js` já funciona com toque se os botões forem clicáveis.
+- O build exige Android Studio / SDK. O resultado é um APK para instalar direto, sem passar pela Play Store.
+- Bônus: com tela de toque, o **Sling Smash** do backlog volta a fazer sentido.
+- Pronto quando: o APK instala num celular, abre offline e todos os jogos são jogáveis com toque e com controle.
+
 ## Depois
 - Testar com um controle real (Xbox/PS) e ajustar o mapeamento em `input.js`.
 - Tela de opções no portal (volume, remapear teclas).
