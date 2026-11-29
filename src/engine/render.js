@@ -1,4 +1,5 @@
 // Tela pixelada com escala inteira + fonte bitmap 3x5 embutida (sem arquivos externos).
+import { isCapturingText } from './input.js';
 
 export const W = 320;
 export const H = 180;
@@ -23,7 +24,7 @@ export function createScreen(w = W, h = H) {
 
   // F = alterna tela cheia (funciona no navegador e no app Electron)
   addEventListener('keydown', (e) => {
-    if (e.code !== 'KeyF' || e.repeat) return;
+    if (e.code !== 'KeyF' || e.repeat || isCapturingText()) return;
     if (document.fullscreenElement) document.exitFullscreen?.();
     else document.documentElement.requestFullscreen?.().catch(() => {});
   });
@@ -73,6 +74,22 @@ export function block(ctx, x, y, s, color) {
   rect(ctx, x, y, 1, s, hi);
   rect(ctx, x, y + s - 1, s, 1, lo);
   rect(ctx, x + s - 1, y + 1, 1, s - 1, lo);
+}
+
+// Sprite em texto: cada caractere é um pixel, '.' é transparente, pal mapeia caractere -> cor.
+export function sprite(ctx, rows, pal, x, y, flip = false) {
+  x = Math.round(x);
+  y = Math.round(y);
+  const w = rows[0].length;
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    for (let c = 0; c < w; c++) {
+      const col = pal[row[c]];
+      if (!col) continue;
+      ctx.fillStyle = col;
+      ctx.fillRect(x + (flip ? w - 1 - c : c), y + r, 1, 1);
+    }
+  }
 }
 
 // ---------- Fonte 3x5 ----------

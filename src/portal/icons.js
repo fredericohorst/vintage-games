@@ -23,12 +23,18 @@ const ICONS = {
     rect(ctx, x, y + 23, 84, 3, '#7c4a1e');
     rect(ctx, x + 50, y + 12, 22, 3, '#c2410c');
     const jump = Math.abs(Math.sin(t / 14)) * 10;
-    const px = x + 20, py = y + 14 - jump;
-    rect(ctx, px, py, 6, 8, '#ff4d6d');
-    rect(ctx, px + 1, py + 1, 4, 2, '#ffe0bd');
-    rect(ctx, px + 3, py + 1, 1, 1, '#000');
-    if ((t >> 4) % 2) rect(ctx, x + 60, y + 6, 3, 4, '#ffd23f');
-    else rect(ctx, x + 61, y + 6, 1, 4, '#ffd23f');
+    const px = x + 20, py = y + 13 - jump;
+    rect(ctx, px + 3, py - 2, 1, 2, '#ffd23f'); // antena
+    rect(ctx, px, py, 8, 5, '#33d6ff'); // cabeça
+    rect(ctx, px + 1, py + 1, 6, 3, '#0b1630'); // visor
+    rect(ctx, px + 4, py + 2, 1, 1, '#7cfff0');
+    rect(ctx, px + 6, py + 2, 1, 1, '#7cfff0');
+    rect(ctx, px + 1, py + 5, 6, 3, '#33d6ff'); // corpo
+    rect(ctx, px + 1, py + 8, 2, 1, '#ff4d6d');
+    rect(ctx, px + 5, py + 8, 2, 1, '#ff4d6d');
+    const gy = y + 6 + Math.round(Math.sin(t / 10));
+    rect(ctx, x + 61, gy, 3, 4, '#33d6ff');
+    rect(ctx, x + 61, gy, 1, 1, '#ffffff');
   },
 
   'neon-rush'(ctx, x, y, t) {

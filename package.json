@@ -8,8 +8,9 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --mac",
-    "web": "python3 -m http.server 8080 --directory src",
-    "icon": "python3 scripts/make-icon.py"
+    "web": "python3 scripts/serve.py 8080",
+    "icon": "python3 scripts/make-icon.py",
+    "check": "node scripts/check-pixel-jumper.mjs"
   },
   "build": {
     "appId": "local.vintage-games",

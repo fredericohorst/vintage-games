@@ -14,6 +14,7 @@ const Y0 = 48;
 const RAINBOW = ['#ff4d6d', '#ff9f1c', '#ffd23f', '#4ade80', '#33d6ff', '#b05cff'];
 
 let sel = Math.min(save.settings().portalSel, GAMES.length - 1);
+const rankings = GAMES.map((g) => save.ranking(g.id));
 let t = 0;
 let leaving = -1; // contador de fade ao abrir um jogo
 let toast = '', toastT = 0;
@@ -120,9 +121,9 @@ function drawCard(i) {
 
   text(ctx, g.title, x + CW / 2, y + 34, g.ready ? '#ffffff' : '#9ca3af', 1, 'center');
   if (g.ready) {
-    const p = save.game(g.id);
-    const status = p.done ? `${g.genre} - completo!` : `${g.genre} - fase ${p.unlocked}/${g.levels}`;
-    text(ctx, status, x + CW / 2, y + 44, p.done ? '#ffd23f' : g.color, 1, 'center');
+    const top = rankings[i][0]; // melhor recorde, com o nome de quem fez
+    if (top) text(ctx, `rec ${top.name} ${top.score}`, x + CW / 2, y + 44, top.color, 1, 'center');
+    else text(ctx, `${g.genre} - novo`, x + CW / 2, y + 44, g.color, 1, 'center');
   } else {
     text(ctx, `${g.genre} - em breve`, x + CW / 2, y + 44, '#6b7280', 1, 'center');
   }

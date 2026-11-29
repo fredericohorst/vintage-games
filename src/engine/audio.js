@@ -1,5 +1,6 @@
 // Sons chiptune gerados na hora com Web Audio (nenhum arquivo de áudio).
 import { save } from './save.js';
+import { isCapturingText } from './input.js';
 
 let ac = null, master, musicBus, sfxBus;
 let muted = save.settings().muted;
@@ -27,7 +28,7 @@ function ensure() {
 
 addEventListener('keydown', (e) => {
   ensure();
-  if (e.code === 'KeyM' && !e.repeat) toggleMute();
+  if (e.code === 'KeyM' && !e.repeat && !isCapturingText()) toggleMute();
 }, true);
 addEventListener('pointerdown', ensure, true);
 
@@ -92,6 +93,19 @@ const SFX = {
   go: () => tone(1320, 0.18, { vol: 0.16 }),
   win: () => arp([523, 659, 784, 659, 784, 1047], 0.09, { vol: 0.18 }),
   over: () => arp([392, 330, 262, 196], 0.16, { type: 'triangle', vol: 0.3 }),
+  // plataforma
+  jump: () => tone(300, 0.12, { vol: 0.12, slide: 600 }),
+  stomp: () => { noise(0.05, { vol: 0.15 }); tone(260, 0.1, { vol: 0.15, slide: 90 }); },
+  gem: () => arp([1047, 1568], 0.04, { vol: 0.12 }),
+  heart: () => arp([659, 880, 1175], 0.05, { vol: 0.14 }),
+  hurt: () => tone(330, 0.2, { type: 'sawtooth', vol: 0.14, slide: 110 }),
+  spring: () => tone(180, 0.25, { vol: 0.14, slide: 900 }),
+  checkpoint: () => arp([523, 784, 1047], 0.07, { vol: 0.16 }),
+  crumble: () => noise(0.18, { vol: 0.12 }),
+  slam: () => { noise(0.25, { vol: 0.25 }); tone(80, 0.3, { type: 'triangle', vol: 0.35, slide: 40 }); },
+  bossHit: () => { noise(0.1, { vol: 0.2 }); tone(200, 0.2, { vol: 0.18, slide: 70 }); },
+  bossDie: () => { noise(0.8, { vol: 0.25 }); arp([392, 330, 262, 196, 131], 0.12, { vol: 0.15 }); },
+  die: () => arp([494, 392, 330, 262, 196, 147], 0.09, { type: 'triangle', vol: 0.3 }),
 };
 
 export function sfx(name) {

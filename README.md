@@ -7,11 +7,15 @@ Portal de minijogos retrô **offline**, com jogos originais em gêneros clássic
 | Jogo | Gênero | Status |
 |---|---|---|
 | Block Drop | Puzzle de blocos que caem, 5 fases | ✅ jogável |
-| Pixel Jumper | Plataforma | em breve |
+| Pixel Jumper | Plataforma com rolagem lateral, 4 fases + chefe | ✅ jogável |
 | Neon Rush | Corrida | em breve |
 | Snake Quest, Brick Breaker, Star Defender | Arcade | em breve |
 
 Próximos passos em [docs/ROADMAP.md](docs/ROADMAP.md); ideias guardadas para depois em [docs/BACKLOG.md](docs/BACKLOG.md).
+
+## Jogadores e saves
+
+Ao entrar em um jogo, escolha quem vai jogar ou crie um **novo jogador** com nome (até 6). Cada jogador tem o próprio progresso em todos os jogos. Nos jogos maiores (Pixel Jumper e, depois, Neon Rush) cada jogador ainda tem **3 saves**. Na tela de escolha, **X** apaga o jogador ou o save selecionado, sempre com confirmação. O portal mostra o melhor recorde de cada jogo e quem fez.
 
 ## Rodar como app (Electron)
 
@@ -40,7 +44,7 @@ npm run dist
 ## Rodar no navegador (desenvolvimento)
 
 ```bash
-python3 -m http.server 8080 --directory src
+npm run web
 ```
 
 Depois, abra http://localhost:8080/portal/
@@ -50,8 +54,8 @@ Depois, abra http://localhost:8080/portal/
 | Ação | Teclado | Controle |
 |---|---|---|
 | Mover | setas / WASD | direcional ou analógico |
-| Confirmar / girar | Z, Enter, ↑ | A |
-| Girar ao contrário | X | B |
+| Confirmar / girar / pular | Z, Enter, ↑ (pular também com Espaço) | A |
+| Girar ao contrário / correr | X (segurar para correr no Pixel Jumper) | B |
 | Queda instantânea | Espaço | X / Y |
 | Pausa / voltar | Esc | Start / Select |
 | Tela cheia | F | — |

@@ -15,10 +15,8 @@ Um jogo só conta como pronto quando:
 ### ✅ M1: Portal + Block Drop
 App Electron com ícone, a base compartilhada (input, loop, áudio, save, render) e o Block Drop com 5 fases: Aquecimento, Entulho, Acelerado, Muralha e Maré Alta.
 
-### ⬜ M2: Pixel Jumper (plataforma)
-- Rolagem lateral, pulo com altura variável, inimigos simples e moedas.
-- Fases: campo, caverna, castelo e chefe.
-- Para isso, adicionar à base: câmera, mapa em tiles (fases definidas como texto em `levels.js`) e colisão AABB.
+### ✅ M2: Pixel Jumper (plataforma)
+Pip, um robozinho, em 5 fases: Prado, Floresta (molas), Caverna (morcegos e blocos que desmoronam), Castelo (lava e plataformas móveis) e o chefe Golem (3 pisões na cabeça). Tem gemas, lanternas de checkpoint, 3 corações e 3 vidas, e pontuação por gemas, inimigos e tempo. A base ganhou `tiles.js`, `ui.js` e `sprite()`.
 
 ### ⬜ M3: Neon Rush (corrida)
 - Estrada pseudo-3D (segmentos projetados), curvas e subidas, rivais e nitro.

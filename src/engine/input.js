@@ -25,7 +25,22 @@ const keys = new Set();
 const tapped = new Set(); // teclas apertadas e soltas dentro do mesmo frame
 const frames = Object.fromEntries(ACTIONS.map((a) => [a, 0]));
 
+// Captura de texto (digitar nome): letras, números, Backspace, Enter e Esc vão para o handler
+// e não viram ações. Setas continuam navegando.
+let textHandler = null;
+export function setTextCapture(fn) {
+  textHandler = fn;
+  keys.clear();
+}
+export const isCapturingText = () => !!textHandler;
+
 addEventListener('keydown', (e) => {
+  if (textHandler && !e.metaKey && !e.ctrlKey &&
+      (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter' || e.key === 'Escape')) {
+    e.preventDefault();
+    if (!e.repeat || e.key === 'Backspace') textHandler(e.key);
+    return;
+  }
   if (MAPPED.has(e.code)) e.preventDefault();
   keys.add(e.code);
   tapped.add(e.code);

@@ -2,7 +2,8 @@ import { createScreen, rect, box, block, text, stext, shade } from '../../engine
 import { input } from '../../engine/input.js';
 import { run } from '../../engine/loop.js';
 import { sfx, playMusic, stopMusic, isMuted } from '../../engine/audio.js';
-import { save } from '../../engine/save.js';
+import { dialog, pauseDialog, drawLevelSelect, navigate, PAUSE_ITEMS } from '../../engine/ui.js';
+import { createProfileFlow } from '../../engine/profiles.js';
 import { LEVELS, GARBAGE, SONG } from './levels.js';
 
 const ID = 'block-drop';
@@ -22,12 +23,12 @@ const SHAPES = {
   L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
 };
 const TYPES = 'IOTSZJL';
-const PAUSE_ITEMS = ['Continuar', 'Reiniciar fase', 'Escolher fase', 'Sair para o portal'];
 
 // ---------- Estado ----------
-let progress = save.game(ID);
-let mode = 'select'; // select | ready | play | pause | over | win | victory
-let sel = Math.min(progress.unlocked, LEVELS.length) - 1;
+let session = null; // jogador + save escolhidos
+let progress = { unlocked: 1, best: {}, done: false };
+let mode = 'profile'; // profile | select | ready | play | pause | over | win | victory
+let sel = 0;
 let lvl = 0, L = LEVELS[0];
 let board, piece, queue, bag, lines, score, grav, lockT, lockN, clearing, clearT, riseT;
 let t = 0, modeT = 0, shake = 0, pauseSel = 0, newBest = false;
@@ -190,7 +191,7 @@ function levelComplete() {
   recordScore();
   progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, lvl + 2));
   if (lvl === LEVELS.length - 1) progress.done = true;
-  save.setGame(ID, progress);
+  session.set(progress);
   setMode(lvl === LEVELS.length - 1 ? 'victory' : 'win');
 }
 
@@ -198,7 +199,7 @@ function gameOver() {
   stopMusic();
   sfx('over');
   recordScore();
-  save.setGame(ID, progress);
+  session.set(progress);
   setMode('over');
 }
 
@@ -215,13 +216,12 @@ function toPortal() {
 
 // ---------- Update ----------
 function updateSelect() {
-  if (input.repeat('up')) { sel = (sel + LEVELS.length - 1) % LEVELS.length; sfx('select'); }
-  if (input.repeat('down')) { sel = (sel + 1) % LEVELS.length; sfx('select'); }
+  sel = navigate(sel, LEVELS.length);
   if (input.confirm()) {
     if (sel < progress.unlocked) { sfx('confirm'); startLevel(sel); }
     else sfx('locked');
   }
-  if (input.pressed('back')) { sfx('back'); toPortal(); }
+  if (input.pressed('back')) { sfx('back'); flow.reset(); setMode('profile'); }
 }
 
 function updatePlay() {
@@ -265,8 +265,7 @@ function updatePlay() {
 }
 
 function updatePause() {
-  if (input.repeat('up')) { pauseSel = (pauseSel + PAUSE_ITEMS.length - 1) % PAUSE_ITEMS.length; sfx('select'); }
-  if (input.repeat('down')) { pauseSel = (pauseSel + 1) % PAUSE_ITEMS.length; sfx('select'); }
+  pauseSel = navigate(pauseSel, PAUSE_ITEMS.length);
   const resume = () => { sfx('confirm'); setMode('play'); playMusic(SONG, L.tempo); };
   if (input.pressed('back')) return resume();
   if (!input.confirm()) return;
@@ -285,6 +284,7 @@ function update() {
   });
 
   switch (mode) {
+    case 'profile': flow.update(); break;
     case 'select': updateSelect(); break;
     case 'ready':
       if (modeT === 1 || modeT === 30) sfx('tick');
@@ -403,46 +403,21 @@ function drawHud() {
   });
 }
 
-function dialog(lines2, accent, hgt = 62) {
-  const bw = 176, bx = (W - bw) / 2, by = (H - hgt) / 2;
-  box(ctx, bx, by, bw, hgt, '#05050ce8', accent);
-  box(ctx, bx + 2, by + 2, bw - 4, hgt - 4, null, shade(accent, -0.5));
-  let y = by + 8;
-  for (const [str, col, scale = 1] of lines2) {
-    if (str) stext(ctx, str, W / 2, y, col, scale, 'center');
-    y += scale * 5 + 5;
-  }
-}
-
 function drawSelect() {
-  const accent = LEVELS[sel].frame;
-  drawBackground('#0a0a1f', accent);
-  const title = 'BLOCK DROP';
-  title.split('').forEach((ch, i) => {
-    const x = W / 2 - (title.length * 12 - 3) / 2 + i * 12;
-    stext(ctx, ch, x, 10 + Math.round(Math.sin(t / 12 + i * 0.6) * 2), LEVELS[0].colors[i % 7], 3);
+  drawLevelSelect(ctx, {
+    title: 'BLOCK DROP',
+    colors: LEVELS[0].colors,
+    levels: LEVELS.map((l) => ({ name: l.name, desc: l.desc, accent: l.frame, swatch: l.colors })),
+    sel, progress, t, player: session.label,
   });
-  text(ctx, progress.done ? 'todas as fases completas!' : 'escolha a fase', W / 2, 32, progress.done ? '#ffd23f' : '#9ca3af', 1, 'center');
-
-  LEVELS.forEach((lv, i) => {
-    const y = 44 + i * 23, x = 50, bw = 220;
-    const locked = i >= progress.unlocked;
-    const active = i === sel;
-    box(ctx, x, y, bw, 20, active ? '#1a1a3a' : '#10101f', active ? ((t >> 3) % 2 ? lv.frame : shade(lv.frame, 0.4)) : '#25254a');
-    if (active) text(ctx, '>', x - 8, y + 8, lv.frame);
-    for (let k = 0; k < 3; k++) block(ctx, x + 5 + k * 5, y + 7, 5, locked ? '#3a3a48' : lv.colors[k]);
-    text(ctx, `fase ${i + 1} - ${lv.name}`, x + 26, y + 4, locked ? '#6b7280' : '#ffffff');
-    text(ctx, locked ? 'bloqueada' : lv.desc, x + 26, y + 12, locked ? '#4b5563' : '#9ca3af');
-    if (!locked) text(ctx, `rec ${progress.best[i] || 0}`, x + bw - 6, y + 4, '#ffd23f', 1, 'right');
-  });
-  text(ctx, 'enter jogar   esc portal   m som   f tela cheia', W / 2, H - 8, '#6b7280', 1, 'center');
 }
 
 function draw() {
   ctx.save();
   if (shake) ctx.translate(Math.round(Math.random() * 2 - 1), Math.round(Math.random() * 2 - 1));
 
-  if (mode === 'select') drawSelect();
+  if (mode === 'profile') flow.draw(ctx, t);
+  else if (mode === 'select') drawSelect();
   else {
     drawBackground(L.bg, L.frame);
     drawBoard();
@@ -454,17 +429,29 @@ function draw() {
       if (modeT < 60) stext(ctx, 'pronto?', cx, 80, '#ffffff', 2, 'center');
       else stext(ctx, 'ja!', cx, 76, L.frame, 3, 'center');
     } else if (mode === 'pause') {
-      dialog([['pausa', L.frame, 2], ...PAUSE_ITEMS.map((s, i) => [(i === pauseSel ? '> ' : '') + s, i === pauseSel ? '#ffffff' : '#6b7280'])], L.frame, 74);
+      pauseDialog(ctx, pauseSel, L.frame);
     } else if (mode === 'over' && modeT > 30) {
-      dialog([['fim de jogo', '#ff4d6d', 2], [`pontos ${score}`, '#ffffff'], [newBest ? 'novo recorde!' : '', '#ffd23f'], ['enter tentar de novo', '#9ca3af'], ['esc escolher fase', '#6b7280']], '#ff4d6d', 70);
+      dialog(ctx, [['fim de jogo', '#ff4d6d', 2], [`pontos ${score}`, '#ffffff'], [newBest ? 'novo recorde!' : '', '#ffd23f'], ['enter tentar de novo', '#9ca3af'], ['esc escolher fase', '#6b7280']], '#ff4d6d', 70);
     } else if (mode === 'win' && modeT > 20) {
-      dialog([['fase completa!', L.frame, 2], [`pontos ${score}`, '#ffffff'], [newBest ? 'novo recorde!' : '', '#ffd23f'], [`enter fase ${lvl + 2}`, '#9ca3af'], ['esc escolher fase', '#6b7280']], L.frame, 70);
+      dialog(ctx, [['fase completa!', L.frame, 2], [`pontos ${score}`, '#ffffff'], [newBest ? 'novo recorde!' : '', '#ffd23f'], [`enter fase ${lvl + 2}`, '#9ca3af'], ['esc escolher fase', '#6b7280']], L.frame, 70);
     } else if (mode === 'victory' && modeT > 20) {
-      dialog([['voce venceu!', '#ffd23f', 2], ['todas as 5 fases completas', '#ffffff'], [`pontos ${score}`, '#ffffff'], [newBest ? 'novo recorde!' : '', L.frame], ['enter voltar', '#9ca3af']], '#ffd23f', 70);
+      dialog(ctx, [['voce venceu!', '#ffd23f', 2], ['todas as 5 fases completas', '#ffffff'], [`pontos ${score}`, '#ffffff'], [newBest ? 'novo recorde!' : '', L.frame], ['enter voltar', '#9ca3af']], '#ffd23f', 70);
     }
   }
   if (isMuted()) text(ctx, 'mudo', W - 4, 2, '#ff4d6d', 1, 'right');
   ctx.restore();
 }
+
+// Escolha de jogador/save antes da seleção de fase
+const flow = createProfileFlow({
+  gameId: ID, slots: 1, levels: LEVELS.length, title: 'BLOCK DROP', colors: LEVELS[0].colors,
+  onDone(s) {
+    session = s;
+    progress = s.get();
+    sel = Math.min(progress.unlocked, LEVELS.length) - 1;
+    setMode('select');
+  },
+  onExit: () => toPortal(),
+});
 
 run(update, draw);
