@@ -1,0 +1,40 @@
+# Vintage Games
+
+Portal de minijogos retrô offline para macOS: app Electron que carrega jogos em HTML5 Canvas + JavaScript puro (ES modules, sem framework e sem build). Textos da interface em português, sem acentos na tela (a fonte bitmap remove os acentos).
+
+## Regras do projeto
+- **Jogos originais.** Só o gênero/mecânica vem de clássicos. Nada de nomes, personagens, fases, músicas ou visual de jogos existentes. Isso vale também para as melodias.
+- **100% offline.** Nenhuma dependência de rede em runtime: nada de CDN, fontes web ou assets baixados. Gráficos são desenhados em código e sons são gerados com Web Audio.
+- **Várias fases, curtas.** Cada jogo tem de 3 a 5 fases, com progresso salvo (fases liberadas + recorde).
+- **Teclado e controle.** Os jogos leem apenas ações de `input.js`, nunca `KeyboardEvent` direto. O mouse é opcional e não pode ser o único controle.
+- Ideias que funcionam melhor em touch vão para `docs/BACKLOG.md` (ex.: Sling Smash).
+
+## Estrutura
+- `main.js`: casca Electron. Serve `src/` pelo protocolo `app://` e bloqueia navegação externa.
+- `src/engine/`: base compartilhada; reutilize-a antes de escrever código novo.
+  - `render.js`: tela lógica 320x180 com escala inteira, `rect`/`box`/`block`/`shade`, fonte 3x5 em `text`/`stext`. Para um caractere novo, adicione o glifo em `FONT`.
+  - `input.js`: ações `left right up down a b c start back`, com `pressed`, `held`, `repeat(delay, rate)` e `confirm()`.
+  - `loop.js`: `run(update, draw)` com passo fixo de 60 Hz.
+  - `audio.js`: `sfx(nome)`, `playMusic(song, speed)`, `stopMusic()`. M liga/desliga o som.
+  - `save.js`: `save.game(id)` / `save.setGame(id, {unlocked, best, done})`.
+- `src/portal/`: menu principal. Os ícones animados dos jogos ficam em `icons.js`.
+- `src/games/registry.js`: lista de jogos do portal.
+- `src/games/<id>/`: `index.html` (copie o do block-drop, com o mesmo CSP) + `game.js` + `levels.js`.
+
+## Adicionar um jogo
+1. Crie `src/games/<id>/` seguindo `block-drop` como modelo: estados `select → ready → play → pause/over/win/victory`, Esc volta para a seleção ou para o portal.
+2. Registre o jogo em `registry.js` com `ready: true` e desenhe o ícone em `portal/icons.js` (área de 84x26).
+3. Mova o jogo de "planejado" para "pronto" em `docs/ROADMAP.md`.
+
+## Comandos
+- `npm start`: abre o app em modo desenvolvimento.
+- `npm run dist`: gera `dist/mac-arm64/Vintage Games.app` (assinatura ad-hoc, sem hardened runtime). Rode de novo depois de qualquer mudança.
+- `npm run web`: serve `src/` em http://localhost:8080/portal/ para testar no navegador.
+- `npm run icon`: gera de novo `build/icon.png` e `build/icon.icns` a partir de `scripts/make-icon.py`.
+
+## Armadilhas conhecidas
+- O npm 11+ pode não rodar o script de instalação do Electron. Se `node_modules/electron/dist` não existir, rode `node node_modules/electron/install.js`.
+- No navegador embutido com o painel oculto, `requestAnimationFrame` fica limitado a cerca de 1 fps. Para testar, troque por `setTimeout` via JS na aba. Os jogos rodam em tempo real: pause (Esc) antes de analisar uma captura.
+- Para testar sem depender da sorte, sobrescreva `Math.random` antes de `startLevel` (ele é usado no saco de peças e nos buracos do entulho).
+- O progresso do app (Electron, origem `app://`) e o do navegador (localhost) ficam em lugares separados.
+- O shell do Claude não acessa as credenciais do Git. Faça o push pelo Terminal do usuário.

@@ -11,7 +11,7 @@ Portal de minijogos retrô **offline**, com jogos originais em gêneros clássic
 | Neon Rush | Corrida | em breve |
 | Snake Quest, Brick Breaker, Star Defender | Arcade | em breve |
 
-As ideias guardadas para depois estão em [docs/BACKLOG.md](docs/BACKLOG.md).
+Próximos passos em [docs/ROADMAP.md](docs/ROADMAP.md); ideias guardadas para depois em [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Rodar como app (Electron)
 

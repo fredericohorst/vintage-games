@@ -1,0 +1,35 @@
+# Roadmap
+
+## Pronto quando…
+Um jogo só conta como pronto quando:
+- tem de 3 a 5 fases com dificuldade crescente e algo novo em cada uma (não só velocidade);
+- tem tela de seleção de fase, pausa, fim de jogo, fase completa e vitória final;
+- salva as fases liberadas e o recorde (`save.js`), e o portal mostra o progresso;
+- funciona só com teclado e usa apenas as ações de `input.js`, o que já o deixa pronto para controle;
+- tem música e efeitos próprios, originais;
+- abre a partir do portal e volta para ele com Esc;
+- foi jogado de verdade no app gerado com `npm run dist`.
+
+## Marcos
+
+### ✅ M1: Portal + Block Drop
+App Electron com ícone, a base compartilhada (input, loop, áudio, save, render) e o Block Drop com 5 fases: Aquecimento, Entulho, Acelerado, Muralha e Maré Alta.
+
+### ⬜ M2: Pixel Jumper (plataforma)
+- Rolagem lateral, pulo com altura variável, inimigos simples e moedas.
+- Fases: campo, caverna, castelo e chefe.
+- Para isso, adicionar à base: câmera, mapa em tiles (fases definidas como texto em `levels.js`) e colisão AABB.
+
+### ⬜ M3: Neon Rush (corrida)
+- Estrada pseudo-3D (segmentos projetados), curvas e subidas, rivais e nitro.
+- 3 a 4 pistas; é preciso terminar entre os 3 primeiros para liberar a próxima.
+
+### ⬜ M4: Arcades rápidos
+- **Snake Quest**: um labirinto diferente em cada fase.
+- **Brick Breaker**: layouts e power-ups.
+- **Star Defender**: ondas de inimigos e um chefe por setor.
+
+## Depois
+- Testar com um controle real (Xbox/PS) e ajustar o mapeamento em `input.js`.
+- Tela de opções no portal (volume, remapear teclas).
+- Ideias guardadas: ver [BACKLOG.md](BACKLOG.md).
