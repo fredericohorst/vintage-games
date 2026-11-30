@@ -7,4 +7,5 @@ export const GAMES = [
   { id: 'snake-quest', title: 'Snake Quest', genre: 'Arcade', levels: 5, ready: false, color: '#4ade80' },
   { id: 'brick-breaker', title: 'Brick Breaker', genre: 'Arcade', levels: 5, ready: false, color: '#ffd23f' },
   { id: 'star-defender', title: 'Star Defender', genre: 'Nave', levels: 4, ready: true, color: '#b05cff' },
+  { id: 'penguin-duel', title: 'Penguin Duel', genre: 'Duelo', levels: 6, ready: true, color: '#9ad8ff' },
 ];

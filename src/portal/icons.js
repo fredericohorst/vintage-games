@@ -91,6 +91,24 @@ const ICONS = {
     rect(ctx, x + 64, y + 11, 2, 2, '#4ade80');
     rect(ctx, x + 68, y + 11, 2, 2, '#000');
   },
+
+  'penguin-duel'(ctx, x, y, t) {
+    rect(ctx, x, y, 84, 26, '#bfe0f5');
+    rect(ctx, x, y + 20, 22, 6, '#ffffff'); rect(ctx, x + 62, y + 20, 22, 6, '#ffffff');
+    rect(ctx, x + 36, y + 14, 12, 12, '#e3f2fd');
+    const peng = (px, flip) => {
+      rect(ctx, px + 1, y + 10, 5, 10, '#1a1d2e'); // costas
+      rect(ctx, px + 2, y + 13, 3, 7, '#f5f5f0'); // barriga
+      rect(ctx, px + 2, y + 8, 3, 3, '#1a1d2e'); // cabeca
+      rect(ctx, flip ? px + 1 : px + 5, y + 10, 2, 1, '#ff8c1a'); // bico
+      rect(ctx, px + 2, y + 11, 1, 1, '#ffc531');
+    };
+    peng(x + 8, false);
+    peng(x + 70, true);
+    const k = (t % 70) / 70, fx = x + 15 + k * 54, fy = y + 9 - Math.sin(k * Math.PI) * 9;
+    rect(ctx, fx, fy, 4, 2, '#c0c8d0');
+    rect(ctx, fx - 1, fy, 1, 2, '#8a96a3');
+  },
 };
 
 export function drawIcon(ctx, id, x, y, t) {

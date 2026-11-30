@@ -1,6 +1,8 @@
 // Fluxo "quem vai jogar?" comum a todos os jogos: escolher/criar/apagar jogador e,
 // nos jogos com slots, escolher/apagar o save. Ao terminar chama onDone(sessao), onde
 // sessao = { profile, slot, label, get(), set(progresso) }.
+// Jogos de dupla chamam reset({ prompt, exclude, memo }) para escolher o segundo jogador:
+// `exclude` esconde o id do primeiro e `memo` separa o "ultimo escolhido" de cada lado.
 import { W, H, rect, box, block, text, stext, shade } from './render.js';
 import { input, setTextCapture } from './input.js';
 import { sfx } from './audio.js';
@@ -17,15 +19,20 @@ export function createProfileFlow({ gameId, slots = 1, levels, title, colors, on
   let screen = 'who'; // who | name | slot
   let sel = 0, slotSel = 0, keySel = 0, name = '', profile = null;
   let msg = '', msgT = 0, confirm = null;
+  let prompt = 'quem vai jogar?', exclude = null, memo = gameId, backTo = 'portal';
 
-  const list = () => save.profiles();
-  const canAdd = () => list().length < MAX_PROFILES;
+  const list = () => save.profiles().filter((p) => p.id !== exclude);
+  const canAdd = () => save.profiles().length < MAX_PROFILES;
   const rows = () => list().length + (canAdd() ? 1 : 0);
 
-  function reset() {
+  function reset(opts = {}) {
+    prompt = opts.prompt || 'quem vai jogar?';
+    backTo = opts.back || 'portal';
+    exclude = opts.exclude || null;
+    memo = opts.memo ? `${gameId}:${opts.memo}` : gameId;
     screen = 'who';
     confirm = null;
-    const last = save.settings().lastProfile[gameId];
+    const last = save.settings().lastProfile[memo];
     sel = Math.max(0, list().findIndex((p) => p.id === last));
   }
 
@@ -34,7 +41,7 @@ export function createProfileFlow({ gameId, slots = 1, levels, title, colors, on
   function choose(p) {
     profile = p;
     const s = save.settings();
-    save.setSettings({ lastProfile: { ...s.lastProfile, [gameId]: p.id } });
+    save.setSettings({ lastProfile: { ...s.lastProfile, [memo]: p.id } });
     if (slots > 1) {
       screen = 'slot';
       slotSel = s.lastSlot[`${gameId}:${p.id}`] ?? 0;
@@ -65,7 +72,7 @@ export function createProfileFlow({ gameId, slots = 1, levels, title, colors, on
   function submitName() {
     const n = name.trim();
     if (!n) return flash('digite um nome');
-    if (list().some((p) => p.name === n)) return flash('esse nome ja existe');
+    if (save.profiles().some((p) => p.name === n)) return flash('esse nome ja existe');
     stopName();
     const p = save.addProfile(n);
     sel = list().length - 1;
@@ -162,7 +169,7 @@ export function createProfileFlow({ gameId, slots = 1, levels, title, colors, on
     const blink = (t >> 3) % 2;
 
     if (screen === 'who') {
-      text(ctx, 'quem vai jogar?', W / 2, 32, '#ffffff', 1, 'center');
+      text(ctx, prompt, W / 2, 32, '#ffffff', 1, 'center');
       const ps = list();
       const y0 = 44;
       ps.forEach((p, i) => {
@@ -181,7 +188,7 @@ export function createProfileFlow({ gameId, slots = 1, levels, title, colors, on
         text(ctx, '+ novo jogador', 87, y + 5, '#4ade80');
       }
       if (!ps.length) text(ctx, 'crie seu jogador para salvar o progresso', W / 2, y0 + 24, '#9ca3af', 1, 'center');
-      text(ctx, ps.length ? 'enter escolher   x apagar   esc portal' : 'enter criar   esc portal', W / 2, H - 8, '#6b7280', 1, 'center');
+      text(ctx, ps.length ? `enter escolher   x apagar   esc ${backTo}` : `enter criar   esc ${backTo}`, W / 2, H - 8, '#6b7280', 1, 'center');
     } else if (screen === 'name') {
       text(ctx, 'novo jogador: digite o nome', W / 2, 32, '#ffffff', 1, 'center');
       box(ctx, 90, 42, 140, 18, '#05050c', '#4ade80');

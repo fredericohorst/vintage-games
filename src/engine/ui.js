@@ -55,16 +55,17 @@ export function drawLevelSelect(ctx, { title, colors, levels, sel, progress, t, 
   const sub = progress.done ? 'todas as fases completas!' : 'escolha a fase';
   text(ctx, player ? `${player}  -  ${sub}` : sub, W / 2, 32, progress.done ? '#ffd23f' : '#9ca3af', 1, 'center');
 
+  const step = levels.length > 5 ? 20 : 23, bh = levels.length > 5 ? 18 : 20; // 6 fases cabem mais justas
   levels.forEach((lv, i) => {
-    const y = 44 + i * 23, x = 50, bw = 220;
+    const y = 44 + i * step, x = 50, bw = 220;
     const locked = i >= progress.unlocked;
     const active = i === sel;
     const border = active ? ((t >> 3) % 2 ? lv.accent : shade(lv.accent, 0.4)) : '#25254a';
-    box(ctx, x, y, bw, 20, active ? '#1a1a3a' : '#10101f', border);
-    if (active) text(ctx, '>', x - 8, y + 8, lv.accent);
-    for (let k = 0; k < 3; k++) block(ctx, x + 5 + k * 5, y + 7, 5, locked ? '#3a3a48' : lv.swatch[k]);
+    box(ctx, x, y, bw, bh, active ? '#1a1a3a' : '#10101f', border);
+    if (active) text(ctx, '>', x - 8, y + bh / 2 - 2, lv.accent);
+    for (let k = 0; k < 3; k++) block(ctx, x + 5 + k * 5, y + bh / 2 - 3, 5, locked ? '#3a3a48' : lv.swatch[k]);
     text(ctx, `fase ${i + 1} - ${lv.name}`, x + 26, y + 4, locked ? '#6b7280' : '#ffffff');
-    text(ctx, locked ? 'bloqueada' : lv.desc, x + 26, y + 12, locked ? '#4b5563' : '#9ca3af');
+    text(ctx, locked ? 'bloqueada' : lv.desc, x + 26, y + bh - 8, locked ? '#4b5563' : '#9ca3af');
     if (!locked) text(ctx, `rec ${progress.best[i] || 0}`, x + bw - 6, y + 4, '#ffd23f', 1, 'right');
   });
   text(ctx, 'enter jogar   esc trocar jogador   m som   f tela cheia', W / 2, H - 8, '#6b7280', 1, 'center');

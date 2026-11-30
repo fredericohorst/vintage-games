@@ -114,6 +114,15 @@ const SFX = {
   bomb: () => { noise(0.5, { vol: 0.25 }); arp([1047, 784, 523, 262], 0.06, { vol: 0.15 }); },
   power: () => arp([523, 659, 784, 1047], 0.04, { vol: 0.14 }),
   alarm: () => arp([880, 660, 880, 660, 880, 660], 0.14, { vol: 0.12 }),
+  // artilharia
+  toss: () => { noise(0.08, { vol: 0.06 }); tone(240, 0.16, { type: 'triangle', vol: 0.18, slide: 520 }); },
+  splash: () => { noise(0.4, { vol: 0.16 }); tone(700, 0.25, { type: 'sine', vol: 0.1, slide: 180 }); },
+  pff: () => { noise(0.12, { vol: 0.06 }); tone(190, 0.14, { type: 'triangle', vol: 0.12, slide: 110 }); },
+  thud: () => tone(130, 0.1, { type: 'triangle', vol: 0.3, slide: 70 }),
+  split: () => arp([880, 1175, 1397], 0.035, { vol: 0.1 }),
+  sparkle: () => arp([1568, 2093, 1760, 2349], 0.035, { type: 'triangle', vol: 0.12 }),
+  thunder: () => { noise(1.2, { vol: 0.25 }); tone(60, 1, { type: 'triangle', vol: 0.3, slide: 35 }); },
+  point: () => arp([523, 784, 659, 1047], 0.07, { vol: 0.16 }),
 };
 
 export function sfx(name) {

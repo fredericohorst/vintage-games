@@ -11,11 +11,14 @@ const { canvas, ctx, w: W, h: H, toLogical } = createScreen();
 const COLS = 3, CW = 92, CH = 54, GX = 10, GY = 8;
 const X0 = Math.round((W - (COLS * CW + (COLS - 1) * GX)) / 2);
 const Y0 = 48;
+const VISIBLE_ROWS = 2; // com mais jogos, a grade rola
+const ROWS = Math.ceil(GAMES.length / COLS);
 const RAINBOW = ['#ff4d6d', '#ff9f1c', '#ffd23f', '#4ade80', '#33d6ff', '#b05cff'];
 
 let sel = Math.min(save.settings().portalSel, GAMES.length - 1);
 const rankings = GAMES.map((g) => save.ranking(g.id));
 let t = 0;
+let scroll = 0; // em pixels
 let leaving = -1; // contador de fade ao abrir um jogo
 let toast = '', toastT = 0;
 
@@ -33,8 +36,16 @@ const MUSIC = {
 playMusic(MUSIC);
 
 function cardPos(i) {
-  return { x: X0 + (i % COLS) * (CW + GX), y: Y0 + Math.floor(i / COLS) * (CH + GY) };
+  return { x: X0 + (i % COLS) * (CW + GX), y: Y0 + Math.floor(i / COLS) * (CH + GY) - Math.round(scroll) };
 }
+
+// Primeira linha visível, para que o jogo escolhido fique sempre na tela
+function targetScroll() {
+  const row = Math.floor(sel / COLS);
+  const first = Math.max(0, Math.min(row - VISIBLE_ROWS + 1, ROWS - VISIBLE_ROWS));
+  return first * (CH + GY);
+}
+scroll = targetScroll();
 
 function choose(i) {
   if (i !== sel) { sel = i; sfx('select'); }
@@ -58,20 +69,22 @@ canvas.addEventListener('mousemove', (e) => {
   const p = toLogical(e);
   GAMES.forEach((_, i) => {
     const c = cardPos(i);
-    if (p.x >= c.x && p.x < c.x + CW && p.y >= c.y && p.y < c.y + CH) choose(i);
+    if (p.y >= 40 && p.y < H - 11 && p.x >= c.x && p.x < c.x + CW && p.y >= c.y && p.y < c.y + CH) choose(i);
   });
 });
 canvas.addEventListener('click', (e) => {
   const p = toLogical(e);
   GAMES.forEach((_, i) => {
     const c = cardPos(i);
-    if (p.x >= c.x && p.x < c.x + CW && p.y >= c.y && p.y < c.y + CH) { sel = i; open(i); }
+    if (p.y >= 40 && p.y < H - 11 && p.x >= c.x && p.x < c.x + CW && p.y >= c.y && p.y < c.y + CH) { sel = i; open(i); }
   });
 });
 
 function update() {
   t++;
   if (toastT > 0) toastT--;
+  scroll += (targetScroll() - scroll) * 0.25;
+  if (Math.abs(targetScroll() - scroll) < 0.5) scroll = targetScroll();
   for (const s of stars) {
     s.x -= s.z * 0.15;
     if (s.x < 0) s.x += W;
@@ -143,7 +156,17 @@ function draw() {
   }
   text(ctx, 'escolha seu jogo', W / 2, 32, '#9ca3af', 1, 'center');
 
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 40, W, H - 51);
+  ctx.clip();
   GAMES.forEach((_, i) => drawCard(i));
+  ctx.restore();
+  if (ROWS > VISIBLE_ROWS) { // setinhas indicando que há mais jogos
+    const blink = (t >> 4) % 2 ? '#9ca3af' : '#6b7280';
+    if (scroll > 1) text(ctx, '^', W - 8, 42, blink);
+    if (scroll < (ROWS - VISIBLE_ROWS) * (CH + GY) - 1) text(ctx, 'v', W - 8, H - 18, blink);
+  }
 
   rect(ctx, 0, H - 11, W, 11, '#05050f');
   text(ctx, 'setas escolher  enter jogar  f tela cheia  m som  esc sair', W / 2, H - 8, '#6b7280', 1, 'center');

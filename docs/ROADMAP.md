@@ -34,7 +34,7 @@ Física de arcade, sem simulação: aceleração, curva e derrapagem simples, qu
 - ✅ **Star Defender**: nave com rolagem lateral em 4 setores (Cinturão, Nebulosa, Estação e Núcleo), com ondas definidas em `levels.js` e um chefe por setor (Mineradora, Medusa, Fortaleza e Nave-mãe, esta em 2 fases). Tem arma com 3 níveis, escudo, bombas e power-ups.
 - **Snake Quest**: um labirinto diferente em cada fase.
 - **Brick Breaker**: layouts e power-ups.
-- **Penguin Duel** (nome provisório): jogo de artilharia para dois jogadores, por turnos, inspirado na ideia do Gorillas. Dois pinguins-imperadores, um em cada lado do cenário, arremessam peixes um no outro: cada um escolhe **ângulo** e **força**, e o peixe segue uma parábola. Visual e personagens próprios.
+- ✅ **Penguin Duel**: jogo de artilharia para dois jogadores, por turnos, inspirado na ideia do Gorillas. Dois pinguins-imperadores, um em cada lado do cenário, arremessam peixes um no outro: cada um escolhe **ângulo** e **força**, e o peixe segue uma parábola. Visual e personagens próprios.
   - Ângulo e força ajustados com o direcional (cima/baixo muda o valor, esquerda/direita troca o campo); o mouse é opcional.
   - Vento que muda a cada rodada e terreno que perde pedaços com cada acerto.
   - **Munição**, escolhida antes de cada arremesso:
@@ -48,6 +48,7 @@ Física de arcade, sem simulação: aceleração, curva e derrapagem simples, qu
     4. **Praia do Rio de Janeiro**: quiosques, prédios da orla e morros ao fundo, com vento do mar mais forte. Arma: **coco**, que quica uma vez antes de estourar.
     5. **Avenida Paulista**: prédios altos de São Paulo, com a cidade à noite. Arma: **pastel de feira**, que se abre no ar e espalha recheio em vários pontos menores.
     6. **Lua**: gravidade baixa, sem vento, com os pinguins de traje de astronauta. Arma: **estrelinha**, que voa longe e explode em faíscas.
+  - **Clima**, escolhido antes de cada partida (menos na Lua): **sol e verão** (vento fraco), **inverno e ventania** (vento forte que muda a cada arremesso, com neve caindo) ou **muita chuva** (o peixe molhado pesa mais, o rastro do último arremesso some e há relâmpagos).
   - Modos: 2 jogadores no mesmo teclado, revezando, ou contra o computador (que mira por tentativa e erro e acerta mais nos cenários finais). Vence quem ganhar a melhor de 3 rodadas.
   - O fluxo de perfis precisa escolher **dois jogadores**: estender `profiles.js` para isso. O save guarda os cenários liberados e as vitórias de cada um contra o outro e contra o computador.
 
