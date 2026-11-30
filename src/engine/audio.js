@@ -122,6 +122,7 @@ const SFX = {
   split: () => arp([880, 1175, 1397], 0.035, { vol: 0.1 }),
   sparkle: () => arp([1568, 2093, 1760, 2349], 0.035, { type: 'triangle', vol: 0.12 }),
   thunder: () => { noise(1.2, { vol: 0.25 }); tone(60, 1, { type: 'triangle', vol: 0.3, slide: 35 }); },
+  paddle: () => tone(330, 0.05, { type: 'triangle', vol: 0.25, slide: 420 }),
   point: () => arp([523, 784, 659, 1047], 0.07, { vol: 0.16 }),
 };
 

@@ -41,10 +41,10 @@ Física de arcade, sem simulação: aceleração, curva e derrapagem simples, qu
   - Câmbio automático ou manual, largada com semáforo, rivais com estilos diferentes e pit stop opcional nas fases finais.
   - Modo campeonato: pontos por posição em cada corrida, e terminar no pódio libera o próximo circuito.
 
-### ⬜ M5: Arcades rápidos
+### ✅ M5: Arcades rápidos
 - ✅ **Star Defender**: nave com rolagem lateral em 4 setores (Cinturão, Nebulosa, Estação e Núcleo), com ondas definidas em `levels.js` e um chefe por setor (Mineradora, Medusa, Fortaleza e Nave-mãe, esta em 2 fases). Tem arma com 3 níveis, escudo, bombas e power-ups.
-- **Snake Quest**: um labirinto diferente em cada fase.
-- **Brick Breaker**: layouts e power-ups.
+- ✅ **Snake Quest**: cobrinha em 5 labirintos, cada um com algo novo: Jardim (campo aberto), Labirinto (muros), Portais (pares que levam de um canto a outro), Comportas (portas que abrem e fecham alternadas) e Caverna Escura (só a luz em volta da cabeça). Fruta dourada que some depois de um tempo e vale bônus.
+- ✅ **Brick Breaker**: 5 fases: Primeira Parede, Tijolos Duros (2 a 3 golpes), Blocos de Aço (indestrutíveis), Em Movimento (linhas que deslizam) e Fortaleza (um núcleo-chefe que se mexe e solta bombas que travam a raquete). Power-ups: raquete larga, multibola, bola de fogo, bola lenta e vida extra.
 - ✅ **Penguin Duel**: jogo de artilharia para dois jogadores, por turnos, inspirado na ideia do Gorillas. Dois pinguins-imperadores, um em cada lado do cenário, arremessam peixes um no outro: cada um escolhe **ângulo** e **força**, e o peixe segue uma parábola. Visual e personagens próprios.
   - Ângulo e força ajustados com o direcional (cima/baixo muda o valor, esquerda/direita troca o campo); o mouse é opcional.
   - Vento que muda a cada rodada e terreno que perde pedaços com cada acerto.
