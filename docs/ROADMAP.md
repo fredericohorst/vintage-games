@@ -18,14 +18,38 @@ App Electron com ícone, a base compartilhada (input, loop, áudio, save, render
 ### ✅ M2: Pixel Jumper (plataforma)
 Pip, um robozinho, em 5 fases: Prado, Floresta (molas), Caverna (morcegos e blocos que desmoronam), Castelo (lava e plataformas móveis) e o chefe Golem (3 pisões na cabeça). Tem gemas, lanternas de checkpoint, 3 corações e 3 vidas, e pontuação por gemas, inimigos e tempo. A base ganhou `tiles.js`, `ui.js` e `sprite()`.
 
-### ⬜ M3: Neon Rush (corrida)
-- Estrada pseudo-3D (segmentos projetados), curvas e subidas, rivais e nitro.
-- 3 a 4 pistas; é preciso terminar entre os 3 primeiros para liberar a próxima.
+### ⬜ M3: Corrida (2 jogos)
+Física de arcade, sem simulação: aceleração, curva e derrapagem simples, que respondem bem no teclado. Os dois jogos dividem um motor de estrada pseudo-3D (segmentos projetados com curvas e subidas, câmera atrás do veículo), que fica em `src/engine/` para ser reaproveitado. Os dois usam `slots: 3`.
+
+- **Neon Rush (corrida antigravidade)**: naves que flutuam sobre pistas futuristas, muito rápidas, no gênero das corridas antigravidade dos anos 90.
+  - Pistas suspensas com trechos sem muro, saltos, túneis e curvas inclinadas.
+  - Faixas de turbo na pista, uma barra de energia que serve de escudo e de nitro, e batidas que tiram energia em vez de parar a nave.
+  - 4 pistas com algo novo em cada uma (ex.: saltos, pista que some, campo de minas, chefe rival); é preciso terminar entre os 3 primeiros para liberar a próxima.
+- **Formula Pixel (F1 retrô)** (nome provisório): fórmula 1 no estilo das corridas pseudo-3D do fim dos anos 80, com câmera baixa atrás do carro e retrovisor.
+  - Circuitos com o traçado de pistas reais, começando por **Interlagos** e **Monaco**, mais 1 a 3 outras (ex.: Monza, Suzuka). Só o traçado e o nome do lugar; nada de marcas, equipes ou pilotos reais.
+  - Câmbio automático ou manual, largada com semáforo, rivais com estilos diferentes e pit stop opcional nas fases finais.
+  - Modo campeonato: pontos por posição em cada corrida, e terminar no pódio libera o próximo circuito.
 
 ### ⬜ M4: Arcades rápidos
 - ✅ **Star Defender**: nave com rolagem lateral em 4 setores (Cinturão, Nebulosa, Estação e Núcleo), com ondas definidas em `levels.js` e um chefe por setor (Mineradora, Medusa, Fortaleza e Nave-mãe, esta em 2 fases). Tem arma com 3 níveis, escudo, bombas e power-ups.
 - **Snake Quest**: um labirinto diferente em cada fase.
 - **Brick Breaker**: layouts e power-ups.
+- **Penguin Duel** (nome provisório): jogo de artilharia para dois jogadores, por turnos, inspirado na ideia do Gorillas. Dois pinguins-imperadores, um em cada lado do cenário, arremessam peixes um no outro: cada um escolhe **ângulo** e **força**, e o peixe segue uma parábola. Visual e personagens próprios.
+  - Ângulo e força ajustados com o direcional (cima/baixo muda o valor, esquerda/direita troca o campo); o mouse é opcional.
+  - Vento que muda a cada rodada e terreno que perde pedaços com cada acerto.
+  - **Munição**, escolhida antes de cada arremesso:
+    - **Sardinha**: leve e precisa; o vento quase não a desvia, mas abre uma cratera pequena.
+    - **Atum**: pesado e impreciso; o vento desvia mais e a força varia um pouco a cada arremesso, mas abre uma cratera grande.
+    - **Arma do local**: uma por rodada para cada pinguim. O estrago é sorteado no impacto, de um "pff" quase inútil até uma explosão enorme, e cada uma tem um jeito próprio de cair.
+  - **Cenários** (6, uma exceção à regra de 3 a 5 fases, porque aqui são arenas de duelo e não fases longas):
+    1. **Antártica**: penhascos de gelo e neve. Arma: **bola de neve**, que às vezes se desfaz no ar e às vezes vira avalanche.
+    2. **Icebergs**: cada pinguim num iceberg grande que balança na água; acertar perto da borda derruba pedaços no mar. Arma: **bola de neve**.
+    3. **Floresta Amazônica**: árvores altas e copas que seguram os arremessos baixos. Arma: **cupuaçu**, pesado, que cai em linha mais reta.
+    4. **Praia do Rio de Janeiro**: quiosques, prédios da orla e morros ao fundo, com vento do mar mais forte. Arma: **coco**, que quica uma vez antes de estourar.
+    5. **Avenida Paulista**: prédios altos de São Paulo, com a cidade à noite. Arma: **pastel de feira**, que se abre no ar e espalha recheio em vários pontos menores.
+    6. **Lua**: gravidade baixa, sem vento, com os pinguins de traje de astronauta. Arma: **estrelinha**, que voa longe e explode em faíscas.
+  - Modos: 2 jogadores no mesmo teclado, revezando, ou contra o computador (que mira por tentativa e erro e acerta mais nos cenários finais). Vence quem ganhar a melhor de 3 rodadas.
+  - O fluxo de perfis precisa escolher **dois jogadores**: estender `profiles.js` para isso. O save guarda os cenários liberados e as vitórias de cada um contra o outro e contra o computador.
 
 ### ⬜ M5: Linux
 O código dos jogos já roda igual em qualquer sistema; falta só empacotar.
