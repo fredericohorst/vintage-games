@@ -18,7 +18,18 @@ App Electron com ícone, a base compartilhada (input, loop, áudio, save, render
 ### ✅ M2: Pixel Jumper (plataforma)
 Pip, um robozinho, em 5 fases: Prado, Floresta (molas), Caverna (morcegos e blocos que desmoronam), Castelo (lava e plataformas móveis) e o chefe Golem (3 pisões na cabeça). Tem gemas, lanternas de checkpoint, 3 corações e 3 vidas, e pontuação por gemas, inimigos e tempo. A base ganhou `tiles.js`, `ui.js` e `sprite()`.
 
-### ⬜ M3: Corrida (2 jogos)
+### ⬜ M3: Mais nitidez (640x360)
+Dobrar a resolução lógica de 320x180 para **640x360**, mantendo o visual retrô com o dobro de detalhe (sprites, fonte e efeitos mais finos). A escala continua inteira nas telas comuns: 720p = 2x, **1080p = 3x**, 1440p = 4x e 4K = 6x.
+- `render.js` passa a aceitar as duas resoluções; cada jogo diz qual usa (`createScreen(640, 360)`). Os jogos atuais seguem funcionando em 320x180 sem mudança.
+- Fonte bitmap 5x7 com acentos para a resolução nova (a 3x5 continua para os jogos antigos).
+- `ui.js` e `profiles.js` (seleção de fase, diálogos, pausa e jogadores) desenhados também em 640x360, com o mesmo visual.
+- Linhas de varredura opcionais: uma tecla liga e desliga, e a escolha fica salva.
+- Portal em 640x360, com cards e ícones maiores.
+- Os jogos novos, a começar pelas corridas do M4, já nascem em 640x360.
+- Conversão gradual dos jogos prontos, por ordem de ganho: Penguin Duel (terreno com o dobro de detalhe), Star Defender, Pixel Jumper e Block Drop.
+- Pronto quando: o portal e pelo menos um jogo rodam em 640x360, nítidos em 1080p e 1440p, e os outros jogos continuam funcionando.
+
+### ⬜ M4: Corrida (2 jogos)
 Física de arcade, sem simulação: aceleração, curva e derrapagem simples, que respondem bem no teclado. Os dois jogos dividem um motor de estrada pseudo-3D (segmentos projetados com curvas e subidas, câmera atrás do veículo), que fica em `src/engine/` para ser reaproveitado. Os dois usam `slots: 3`.
 
 - **Neon Rush (corrida antigravidade)**: naves que flutuam sobre pistas futuristas, muito rápidas, no gênero das corridas antigravidade dos anos 90.
@@ -30,7 +41,7 @@ Física de arcade, sem simulação: aceleração, curva e derrapagem simples, qu
   - Câmbio automático ou manual, largada com semáforo, rivais com estilos diferentes e pit stop opcional nas fases finais.
   - Modo campeonato: pontos por posição em cada corrida, e terminar no pódio libera o próximo circuito.
 
-### ⬜ M4: Arcades rápidos
+### ⬜ M5: Arcades rápidos
 - ✅ **Star Defender**: nave com rolagem lateral em 4 setores (Cinturão, Nebulosa, Estação e Núcleo), com ondas definidas em `levels.js` e um chefe por setor (Mineradora, Medusa, Fortaleza e Nave-mãe, esta em 2 fases). Tem arma com 3 níveis, escudo, bombas e power-ups.
 - **Snake Quest**: um labirinto diferente em cada fase.
 - **Brick Breaker**: layouts e power-ups.
@@ -52,14 +63,14 @@ Física de arcade, sem simulação: aceleração, curva e derrapagem simples, qu
   - Modos: 2 jogadores no mesmo teclado, revezando, ou contra o computador (que mira por tentativa e erro e acerta mais nos cenários finais). Vence quem ganhar a melhor de 3 rodadas.
   - O fluxo de perfis precisa escolher **dois jogadores**: estender `profiles.js` para isso. O save guarda os cenários liberados e as vitórias de cada um contra o outro e contra o computador.
 
-### ⬜ M5: Linux
+### ⬜ M6: Linux
 O código dos jogos já roda igual em qualquer sistema; falta só empacotar.
 - Adicionar alvos Linux no `electron-builder` (`AppImage`, que roda sem instalar, e `.deb`) com o ícone em PNG.
 - O build precisa rodar num Linux (máquina, VM ou Docker com a imagem `electronuserland/builder`) ou num GitHub Actions com `ubuntu-latest`. Gerar o pacote Linux no Mac não é confiável.
 - Conferir controle (Gamepad API) e áudio numa distro comum (Ubuntu/Fedora).
 - Pronto quando: o AppImage abre o portal offline, salva os perfis e roda os jogos num Linux de verdade.
 
-### ⬜ M6: Android
+### ⬜ M7: Android
 O Electron não roda no Android, então o caminho é outro: empacotar a mesma pasta `src/` com o **Capacitor**, que gera um app Android nativo com os arquivos dentro e funciona offline. O código dos jogos é reaproveitado sem mudanças.
 - **Controles de toque:** um direcional e botões A/B/Start na tela que disparam as mesmas ações do `input.js`. Os jogos não mudam; só aparece a camada de toque quando não há teclado nem controle.
 - **Controle Bluetooth:** testar a Gamepad API dentro do WebView do Android.
@@ -69,6 +80,14 @@ O Electron não roda no Android, então o caminho é outro: empacotar a mesma pa
 - O build exige Android Studio / SDK. O resultado é um APK para instalar direto, sem passar pela Play Store.
 - Bônus: com tela de toque, o **Sling Smash** do backlog volta a fazer sentido.
 - Pronto quando: o APK instala num celular, abre offline e todos os jogos são jogáveis com toque e com controle.
+
+### ⬜ M8: Instalador para Mac
+Hoje o `npm run dist` já gera um `.app` de verdade em `dist/mac-arm64/`, mas ele precisa ser copiado à mão. O objetivo é instalar como qualquer app e abrir pelo Launchpad, pelo Dock ou pelo Spotlight, sem terminal.
+- Gerar um **`.dmg`** com o atalho "arraste para Aplicativos" (alvo `dmg` no `electron-builder`, com fundo e ícone próprios).
+- Versão no nome do arquivo e na tela "Sobre" (ex.: `Vintage Games 0.2.dmg`).
+- Assinatura ad-hoc, sem conta de desenvolvedor da Apple: na primeira vez o macOS bloqueia o app, e é preciso clicar com o botão direito e escolher "Abrir". Documentar isso num `LEIA-ME`. Assinar e notarizar de verdade exige a conta paga da Apple (opcional).
+- Opcional: build universal (Apple Silicon e Intel) para rodar em Macs mais antigos.
+- Pronto quando: o `.dmg` abre num Mac sem o projeto, o app vai para Aplicativos, aparece no Launchpad e mantém os saves entre versões.
 
 ## Depois
 - Testar com um controle real (Xbox/PS) e ajustar o mapeamento em `input.js`.
