@@ -1,5 +1,5 @@
 // Casca Electron: abre o portal numa janela própria, 100% offline.
-const { app, BrowserWindow, protocol, net } = require('electron');
+const { app, BrowserWindow, protocol, net, ipcMain } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -23,6 +23,7 @@ function createWindow() {
       contextIsolation: true,
       sandbox: true,
       autoplayPolicy: 'no-user-gesture-required',
+      preload: path.join(__dirname, 'preload.js'),
     },
   });
 
@@ -34,6 +35,12 @@ function createWindow() {
 
   win.loadURL('app://games/portal/index.html');
 }
+
+// Tela cheia da janela (a do HTML acaba quando a página muda, ex.: portal -> jogo)
+ipcMain.on('toggle-fullscreen', (e) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  if (win) win.setFullScreen(!win.isFullScreen());
+});
 
 app.whenReady().then(() => {
   protocol.handle('app', (req) => {

@@ -25,7 +25,9 @@ export function createScreen(w = W, h = H) {
   // F = alterna tela cheia (funciona no navegador e no app Electron)
   addEventListener('keydown', (e) => {
     if (e.code !== 'KeyF' || e.repeat || isCapturingText()) return;
-    if (document.fullscreenElement) document.exitFullscreen?.();
+    // No app, a janela inteira entra em tela cheia e continua assim ao abrir um jogo
+    if (window.vintage?.toggleFullscreen) window.vintage.toggleFullscreen();
+    else if (document.fullscreenElement) document.exitFullscreen?.();
     else document.documentElement.requestFullscreen?.().catch(() => {});
   });
 
