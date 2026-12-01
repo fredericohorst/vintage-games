@@ -143,7 +143,7 @@ function drawCard(i) {
 
   stext(ctx, g.title, x + CW / 2, y + 70, g.ready ? '#ffffff' : '#9ca3af', 2, 'center');
   if (g.ready) {
-    text(ctx, `${g.genre} - ${g.levels} fases`, x + CW / 2, y + 90, g.color, 1, 'center');
+    text(ctx, `${g.genre} - ${g.levels} ${g.unit || 'fases'}`, x + CW / 2, y + 90, g.color, 1, 'center');
     const top = rankings[i][0]; // melhor recorde, com o nome de quem fez
     if (top) text(ctx, `recorde ${top.name} ${top.score}`, x + CW / 2, y + 103, top.color, 1, 'center');
     else text(ctx, 'novo', x + CW / 2, y + 103, '#6b7280', 1, 'center');

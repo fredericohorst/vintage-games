@@ -124,7 +124,46 @@ const SFX = {
   thunder: () => { noise(1.2, { vol: 0.25 }); tone(60, 1, { type: 'triangle', vol: 0.3, slide: 35 }); },
   paddle: () => tone(330, 0.05, { type: 'triangle', vol: 0.25, slide: 420 }),
   point: () => arp([523, 784, 659, 1047], 0.07, { vol: 0.16 }),
+  // corrida
+  light: () => tone(440, 0.18, { type: 'square', vol: 0.14 }),
+  lightGo: () => tone(880, 0.5, { type: 'square', vol: 0.16 }),
+  screech: () => noise(0.09, { vol: 0.05 }),
+  bump: () => { noise(0.12, { vol: 0.2 }); tone(90, 0.15, { type: 'triangle', vol: 0.3, slide: 50 }); },
+  crash: () => { noise(0.35, { vol: 0.28 }); tone(70, 0.3, { type: 'sawtooth', vol: 0.2, slide: 35 }); },
+  shift: () => tone(160, 0.05, { type: 'square', vol: 0.08, slide: 120 }),
+  lap: () => arp([784, 988, 1175], 0.06, { vol: 0.14 }),
+  best: () => arp([784, 988, 1175, 1568], 0.07, { vol: 0.16 }),
+  pit: () => { noise(0.05, { vol: 0.1 }); tone(1200, 0.04, { vol: 0.08 }); },
+  boost: () => tone(200, 0.4, { type: 'sawtooth', vol: 0.14, slide: 900 }),
+  zap: () => { noise(0.1, { vol: 0.12 }); tone(900, 0.12, { type: 'square', vol: 0.1, slide: 200 }); },
 };
+
+// Som contínuo de motor: set(frequência, volume) a cada quadro; silence() para os menus.
+// Usa o mesmo volume geral, então o mudo (M) também cala o motor.
+export function createEngine({ wave = 'sawtooth', cutoff = 900, sub = 0.5 } = {}) {
+  let o1, o2, g, f;
+  function build() {
+    if (o1 || !ensure()) return !!o1;
+    o1 = ac.createOscillator(); o1.type = wave;
+    o2 = ac.createOscillator(); o2.type = 'square';
+    f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff;
+    g = ac.createGain(); g.gain.value = 0;
+    const g2 = ac.createGain(); g2.gain.value = sub;
+    o1.connect(f); o2.connect(g2).connect(f); f.connect(g).connect(sfxBus);
+    o1.start(); o2.start();
+    return true;
+  }
+  return {
+    set(freq, vol) {
+      if (!build()) return;
+      const t = ac.currentTime;
+      o1.frequency.setTargetAtTime(freq, t, 0.03);
+      o2.frequency.setTargetAtTime(freq / 2, t, 0.03);
+      g.gain.setTargetAtTime(vol, t, 0.05);
+    },
+    silence() { if (g) g.gain.setTargetAtTime(0, ac.currentTime, 0.04); },
+  };
+}
 
 export function sfx(name) {
   SFX[name]?.();

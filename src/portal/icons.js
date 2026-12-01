@@ -53,6 +53,27 @@ const ICONS = {
     rect(ctx, x + 39, y + 19, 6, 1, '#ffd23f');
   },
 
+  'formula-pixel'(ctx, x, y, t) {
+    rect(ctx, x, y, 84, 11, '#7fb6ea');
+    rect(ctx, x, y + 8, 84, 3, '#5b8a4a');
+    rect(ctx, x, y + 11, 84, 15, '#2f9e44');
+    for (let r = 0; r < 15; r++) { // pista em perspectiva, com zebra
+      const half = 3 + r * 2.6, cx = x + 42 + Math.round(Math.sin(t / 40) * (14 - r));
+      const band = ((r + (t >> 1)) >> 1) % 2;
+      rect(ctx, cx - half - 2, y + 11 + r, 2, 1, band ? '#e03131' : '#f8f9fa');
+      rect(ctx, cx + half, y + 11 + r, 2, 1, band ? '#e03131' : '#f8f9fa');
+      rect(ctx, cx - half, y + 11 + r, half * 2, 1, band ? '#5c5f66' : '#575a61');
+    }
+    const rx = x + 50 + Math.round(Math.sin(t / 23) * 6); // rival ao longe
+    rect(ctx, rx, y + 13, 6, 2, '#f5c518'); rect(ctx, rx - 1, y + 14, 1, 2, '#111'); rect(ctx, rx + 6, y + 14, 1, 2, '#111');
+    const px = x + 33; // carro do jogador (traseira)
+    rect(ctx, px + 2, y + 17, 14, 2, '#e8202a'); // asa
+    rect(ctx, px + 1, y + 16, 2, 4, '#f4f4f4'); rect(ctx, px + 15, y + 16, 2, 4, '#f4f4f4');
+    rect(ctx, px + 6, y + 19, 6, 5, '#e8202a'); rect(ctx, px + 8, y + 18, 2, 2, '#ffd23f');
+    rect(ctx, px, y + 20, 4, 5, '#1a1a1e'); rect(ctx, px + 14, y + 20, 4, 5, '#1a1a1e');
+    if ((t >> 3) % 2) rect(ctx, px + 8, y + 23, 2, 1, '#ff3b3b');
+  },
+
   'snake-quest'(ctx, x, y, t) {
     rect(ctx, x + 2, y + 1, 80, 1, '#2f6b3f');
     rect(ctx, x + 2, y + 24, 80, 1, '#2f6b3f');

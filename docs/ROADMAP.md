@@ -29,19 +29,22 @@ Resolução lógica de **640x360** além da 320x180, com o visual retrô e o dob
 - Os jogos novos, a começar pelas corridas do M4, já nascem em 640x360.
 - ⬜ Conversão gradual dos outros jogos, por ordem de ganho: Star Defender, Pixel Jumper, Block Drop, Snake Quest e Brick Breaker.
 
-### ⬜ M4: Corrida (2 jogos)
+### ✅ M4: Corrida (2 jogos)
 Física de arcade, sem simulação: aceleração, curva e derrapagem simples, que respondem bem no teclado. Os dois jogos dividem um motor de estrada pseudo-3D (segmentos projetados com curvas e subidas, câmera atrás do veículo), que fica em `src/engine/` para ser reaproveitado. Os dois usam `slots: 3`.
+- ✅ Motor `src/engine/road.js`: pista montada a partir de trechos em metros (retas, curvas com raio, altura), fechamento automático do traçado, mapa visto de cima, pontes onde o traçado se cruza, desenho por linhas de varredura com bordas nítidas, sprites escalados e recortados nas lombadas, e a física de curva (velocidade-limite proporcional à raiz do raio). Som de motor contínuo em `audio.js` (`createEngine`).
 
-- **Neon Rush (corrida antigravidade)**: naves que flutuam sobre pistas futuristas, muito rápidas, no gênero das corridas antigravidade dos anos 90.
+- ✅ **Neon Rush (corrida antigravidade)**: naves que flutuam sobre pistas futuristas, muito rápidas, no gênero das corridas antigravidade dos anos 90.
   - Pistas suspensas com trechos sem muro, saltos, túneis e curvas inclinadas.
   - Faixas de turbo na pista, uma barra de energia que serve de escudo e de nitro, e batidas que tiram energia em vez de parar a nave.
   - 4 pistas com algo novo em cada uma (ex.: saltos, pista que some, campo de minas, chefe rival); é preciso terminar entre os 3 primeiros para liberar a próxima.
-- **Formula Pixel (F1 retrô)** (nome provisório): fórmula 1 no estilo das corridas pseudo-3D do fim dos anos 80, com câmera baixa atrás do carro e retrovisor.
+  - Feito: Ponte Solar (saltos sobre vãos), Vale Fantasma (painéis que somem de um lado, com aviso piscando, e túnel de anéis de luz), Cinturão de Minas (minas e trechos sem muro) e Coroa de Néon (o chefe Vórtex, maior, fecha a porta e solta minas). 6 naves, 4 voltas, contagem 3-2-1, nitro (Z/espaço), freio de ar (X), faixa rosa de recarga na reta, curvas inclinadas que giram a câmera.
+- ✅ **Formula Pixel (F1 retrô)**: fórmula 1 no estilo das corridas pseudo-3D do fim dos anos 80, com câmera baixa atrás do carro e retrovisor.
   - 5 circuitos com o traçado de pistas reais: **Interlagos**, **Monaco**, **Monza**, **Suzuka** e **Xangai** (China). Só o traçado e o nome do lugar; nada de marcas, equipes ou pilotos reais.
   - **Sem fases para liberar** (exceção à regra das fases): qualquer circuito pode ser escolhido desde o início. O save guarda o melhor tempo de volta e a melhor posição em cada pista.
   - **Escolha de carro**: 4 carros iguais no desempenho, só a pintura muda, inspirada nas cores das equipes do fim dos anos 80, sem nomes nem logos: vermelho e branco; todo vermelho; multicolorido (verde, azul, amarelo e vermelho); azul e branco.
   - Câmbio automático ou manual, largada com semáforo, rivais com estilos diferentes e pit stop opcional.
   - Modo campeonato (opcional): os 5 circuitos em sequência, com pontos por posição em cada corrida.
+  - Feito: 8 carros no grid (7 rivais com nomes inventados e estilos: agressivo, técnico, veloz nas retas, defensivo, cauteloso, imprevisível e regular), 3 ou 5 voltas, semáforo de 5 luzes, 6 marchas, desgaste de pneus e box na reta (entrar pela direita troca os pneus), túnel em Monaco, ponte no oito de Suzuka, nome das curvas ao chegar, minimapa e retrovisor. O campeonato fica salvo entre uma corrida e outra (pontos 9-6-4-3-2-1).
 
 ### ✅ M5: Arcades rápidos
 - ✅ **Star Defender**: nave com rolagem lateral em 4 setores (Cinturão, Nebulosa, Estação e Núcleo), com ondas definidas em `levels.js` e um chefe por setor (Mineradora, Medusa, Fortaleza e Nave-mãe, esta em 2 fases). Tem arma com 3 níveis, escudo, bombas e power-ups.
