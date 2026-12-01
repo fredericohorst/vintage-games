@@ -5,7 +5,7 @@
 
 export const SECTORS = [
   {
-    name: 'Cinturao', desc: 'asteroides e drones. chefe: mineradora.', bg: 'belt', song: 'voo', boss: 'miner',
+    name: 'Cinturão', desc: 'asteroides e drones. chefe: mineradora.', bg: 'belt', song: 'voo', boss: 'miner',
     accent: '#ffd23f', swatch: ['#ffd23f', '#a8a29e', '#ff4d6d'],
     waves: [
       { at: 60, e: 'drone', n: 5, y: 60 },
@@ -44,7 +44,7 @@ export const SECTORS = [
     ],
   },
   {
-    name: 'Estacao', desc: 'torretas e minas. chefe: fortaleza.', bg: 'station', song: 'nucleo', boss: 'fortress',
+    name: 'Estação', desc: 'torretas e minas. chefe: fortaleza.', bg: 'station', song: 'nucleo', boss: 'fortress',
     accent: '#33d6ff', swatch: ['#33d6ff', '#9ca3af', '#ff9f1c'],
     waves: [
       { at: 60, e: 'drone', n: 8, y: 90, gap: 16 },
@@ -63,7 +63,7 @@ export const SECTORS = [
     ],
   },
   {
-    name: 'Nucleo', desc: 'tudo ao mesmo tempo. chefe: nave-mae.', bg: 'core', song: 'nucleo', boss: 'mother',
+    name: 'Núcleo', desc: 'tudo ao mesmo tempo. chefe: nave-mãe.', bg: 'core', song: 'nucleo', boss: 'mother',
     accent: '#ff4d6d', swatch: ['#ff4d6d', '#ff9f1c', '#7cfff0'],
     waves: [
       { at: 60, e: 'kami', n: 6, y: 'r', gap: 22 },

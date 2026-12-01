@@ -9,7 +9,7 @@ export const LEVELS = [
     colors: ['#33d6ff', '#ffd23f', '#b05cff', '#4ade80', '#ff4d6d', '#3b82f6', '#ff9f1c'],
   },
   {
-    name: 'Entulho', desc: '12 linhas. comeca com entulho.',
+    name: 'Entulho', desc: '12 linhas. começa com entulho.',
     goal: 12, speed: 36, speedStep: 2, garbage: 5, rise: 0, tempo: 1.05,
     bg: '#2a1410', frame: '#ff8c42',
     colors: ['#ffb347', '#ffe066', '#ff6f91', '#c3e88d', '#f25f5c', '#a78bfa', '#ff8c42'],
@@ -27,7 +27,7 @@ export const LEVELS = [
     colors: ['#a5f3fc', '#fef08a', '#c4b5fd', '#86efac', '#fda4af', '#93c5fd', '#fdba74'],
   },
   {
-    name: 'Mare Alta', desc: '20 linhas. o chao sobe!',
+    name: 'Maré Alta', desc: '20 linhas. o chão sobe!',
     goal: 20, speed: 22, speedStep: 2, garbage: 3, rise: 720, tempo: 1.22,
     bg: '#1c0614', frame: '#ff5e5b',
     colors: ['#ff5e5b', '#ffd166', '#ef476f', '#06d6a0', '#ff9f1c', '#8338ec', '#f15bb5'],

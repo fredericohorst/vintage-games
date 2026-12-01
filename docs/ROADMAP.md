@@ -27,7 +27,8 @@ Resolução lógica de **640x360** além da 320x180, com o visual retrô e o dob
 - ✅ Portal em 640x360, com cards maiores, ícones em 2x e mais informação (gênero, número de fases e recorde).
 - ✅ **Penguin Duel** convertido: terreno de 640x360 (crateras, gelo, prédios e árvores com o dobro de detalhe), pinguim e munições redesenhados em 2x.
 - Os jogos novos, a começar pelas corridas do M4, já nascem em 640x360.
-- ⬜ Conversão gradual dos outros jogos, por ordem de ganho: Star Defender, Pixel Jumper, Block Drop, Snake Quest e Brick Breaker.
+- ✅ **Star Defender**, **Block Drop**, **Snake Quest** e **Brick Breaker** convertidos: a lógica continua em 320x180 (fases, saves e jogabilidade iguais) e o desenho é todo em 640x360, com nave, inimigos, chefes, blocos, cobra, frutas, tijolos e cenários redesenhados com o dobro de detalhe, HUD na fonte 5x7 e textos com acentos.
+- ⬜ Falta converter o **Pixel Jumper**.
 
 ### ✅ M4: Corrida (2 jogos)
 Física de arcade, sem simulação: aceleração, curva e derrapagem simples, que respondem bem no teclado. Os dois jogos dividem um motor de estrada pseudo-3D (segmentos projetados com curvas e subidas, câmera atrás do veículo), que fica em `src/engine/` para ser reaproveitado. Os dois usam `slots: 3`.

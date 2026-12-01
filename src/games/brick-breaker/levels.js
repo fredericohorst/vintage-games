@@ -30,7 +30,7 @@ export const LEVELS = [
     ],
   },
   {
-    name: 'Blocos de Aco', desc: 'o aco nao quebra. ache o caminho.',
+    name: 'Blocos de Aço', desc: 'o aço não quebra. ache o caminho.',
     ball: 2.45, accent: '#d1d5db', swatch: ['#9ca3af', '#4ade80', '#111827'], bg: '#0b0f14',
     colors: ['#4ade80', '#22c55e', '#86efac', '#4ade80', '#22c55e', '#86efac', '#4ade80'],
     rows: [
@@ -58,7 +58,7 @@ export const LEVELS = [
     ],
   },
   {
-    name: 'Fortaleza', desc: 'destrua o nucleo. cuidado com as bombas.',
+    name: 'Fortaleza', desc: 'destrua o núcleo. cuidado com as bombas.',
     ball: 2.6, accent: '#ffd23f', swatch: ['#ffd23f', '#ff4d6d', '#120408'], bg: '#120408',
     colors: ['#ff4d6d', '#ff9f1c', '#ffd23f', '#ff4d6d'],
     core: { hp: 16, y: 64, speed: 0.7, bomb: 150 },

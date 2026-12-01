@@ -4,19 +4,24 @@ Portal de minijogos retrô **offline**, com jogos originais em gêneros clássic
 
 ## Jogos
 
-| Jogo | Gênero | Status |
+| Jogo | Gênero | Conteúdo |
 |---|---|---|
-| Block Drop | Puzzle de blocos que caem, 5 fases | ✅ jogável |
-| Pixel Jumper | Plataforma com rolagem lateral, 4 fases + chefe | ✅ jogável |
-| Neon Rush | Corrida | em breve |
-| Star Defender | Nave com rolagem lateral, 4 setores com chefes | ✅ jogável |
-| Snake Quest, Brick Breaker | Arcade | em breve |
+| Block Drop | Puzzle de blocos que caem | 5 fases |
+| Pixel Jumper | Plataforma com rolagem lateral | 4 fases + chefe |
+| Star Defender | Nave com rolagem lateral | 4 setores com chefes |
+| Snake Quest | Arcade (cobrinha) | 5 labirintos |
+| Brick Breaker | Arcade (quebra-tijolos) | 5 fases com power-ups |
+| Penguin Duel | Artilharia para 2 jogadores | 6 cenários, vento e clima |
+| Formula Pixel | Fórmula 1 retrô (pseudo-3D) | 5 circuitos livres, 4 pinturas de carro, campeonato |
+| Neon Rush | Corrida antigravidade (pseudo-3D) | 4 pistas, a última com chefe |
+
+O portal e todos os jogos, menos o Pixel Jumper, rodam em **640x360**, com o dobro de detalhe. O Pixel Jumper ainda está em 320x180 e vai ser convertido depois.
 
 Próximos passos em [docs/ROADMAP.md](docs/ROADMAP.md); ideias guardadas para depois em [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Jogadores e saves
 
-Ao entrar em um jogo, escolha quem vai jogar ou crie um **novo jogador** com nome (até 6). Cada jogador tem o próprio progresso em todos os jogos. Nos jogos maiores (Pixel Jumper e, depois, Neon Rush) cada jogador ainda tem **3 saves**. Na tela de escolha, **X** apaga o jogador ou o save selecionado, sempre com confirmação. O portal mostra o melhor recorde de cada jogo e quem fez.
+Ao entrar em um jogo, escolha quem vai jogar ou crie um **novo jogador** com nome (até 6). Cada jogador tem o próprio progresso em todos os jogos. Nos jogos maiores (Pixel Jumper, Formula Pixel e Neon Rush) cada jogador ainda tem **3 saves**. Na tela de escolha, **X** apaga o jogador ou o save selecionado, sempre com confirmação. O portal mostra o melhor recorde de cada jogo e quem fez.
 
 ## Rodar como app (Electron)
 
@@ -62,11 +67,23 @@ Depois, abra http://localhost:8080/portal/
 | Pausa / voltar | Esc | Start / Select |
 | Tela cheia | F | — |
 | Som liga/desliga | M | — |
+| Linhas de varredura (jogos em 640x360) | V | — |
+
+### Corridas
+
+| Ação | Teclado | Controle |
+|---|---|---|
+| Acelerar / frear | ↑ / ↓ | direcional |
+| Virar | ← / → | direcional ou analógico |
+| Subir / descer marcha (Formula Pixel, câmbio manual) | Z / X | A / B |
+| Nitro / freio de ar (Neon Rush) | Z ou Espaço / X | A / B |
+
+No Formula Pixel, para fazer o pit stop, entre pela direita na reta dos boxes: os pneus são trocados.
 
 ## Estrutura
 
-- `main.js`: casca Electron (janela, protocolo `app://`, bloqueio de internet)
-- `src/engine/`: base compartilhada: `input` (teclado + controle), `loop` (60 Hz), `audio`, `save`, `render` (tela pixelada + fonte bitmap)
+- `main.js` e `preload.js`: casca Electron (janela, protocolo `app://`, bloqueio de internet, tela cheia da janela)
+- `src/engine/`: base compartilhada: `input` (teclado + controle), `loop` (60 Hz), `audio`, `save` e `profiles` (jogadores e saves), `render` (tela pixelada em 320x180 ou 640x360 + fontes bitmap), `ui` (telas comuns), `tiles` (mapas e colisão) e `road` (motor de estrada pseudo-3D)
 - `src/portal/`: menu principal
 - `src/games/<id>/`: cada jogo; a lista fica em `src/games/registry.js`
 - `scripts/make-icon.py`: gera `build/icon.png` e `build/icon.icns`

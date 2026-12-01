@@ -1,5 +1,6 @@
-// Snake Quest: cobrinha em labirintos, um diferente por fase.
-import { createScreen, rect, box, block, text, stext, shade } from '../../engine/render.js';
+// Snake Quest: cobrinha em labirintos, um diferente por fase. Roda em 640x360; a lógica
+// (grade, CELL e OY de levels.js, partículas e window.sq) continua em coordenadas de 320x180.
+import { createScreen, rect, box, text, shade, sprite, lo } from '../../engine/render.js';
 import { input } from '../../engine/input.js';
 import { run } from '../../engine/loop.js';
 import { sfx, playMusic, stopMusic, isMuted } from '../../engine/audio.js';
@@ -8,7 +9,8 @@ import { createProfileFlow } from '../../engine/profiles.js';
 import { LEVELS, SONG, COLS, ROWS, CELL, OY } from './levels.js';
 
 const ID = 'snake-quest';
-const { ctx, w: W, h: H } = createScreen();
+const { ctx } = createScreen(640, 360);
+const W = 320, H = 180; // tela lógica
 const COLORS = ['#4ade80', '#bbf7d0', '#ffd23f', '#ff4d6d', '#33d6ff', '#b05cff'];
 const DIRS = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
 const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -226,93 +228,191 @@ function update() {
   }
 }
 
-// ---------- Desenho ----------
+// ---------- Desenho (640x360: casas de 16 pixels, o dobro da lógica) ----------
+const CS = CELL * 2, VOY = OY * 2, VW = 640, VH = 360;
+const X = (v) => Math.round(v * 2);
+const cx0 = (x) => x * CS, cy0 = (y) => VOY + y * CS;
+
+const pad = (rows) => rows.map((r) => r.padEnd(16, '.'));
+const APPLE = pad([
+  '........b',
+  '.......b.gg',
+  '......b.gGgg',
+  '...rrrrbrrrr',
+  '..rRRrrrrrrrr',
+  '.rRWRrrrrrrrrr',
+  '.rRRrrrrrrrrrr',
+  '.rRrrrrrrrrrrd',
+  '.rrrrrrrrrrrrd',
+  '.rrrrrrrrrrrdd',
+  '..rrrrrrrrrrdd',
+  '..rrrrrrrrrdd',
+  '...rrrrrrrdd',
+  '....rrr.rdd',
+]);
+const APPLE_PAL = { r: '#ff4d6d', R: '#ff9fb0', W: '#ffffff', d: '#be123c', b: '#7c4a1e', g: '#4ade80', G: '#bbf7d0' };
+const STAR = pad([
+  '.......y',
+  '.......y',
+  '......yYy',
+  '......yYy',
+  'yyyyyyYWYyyyyyy',
+  '.yyYYYYWYYYYyy',
+  '..yyYYYYYYYyy',
+  '...yyYYYYYyy',
+  '....yYYYYYy',
+  '...yYYyyyYYy',
+  '...yYy...yYy',
+  '..yYy.....yYy',
+  '..yy.......yy',
+]);
+
+function drawWall(px, py, col) {
+  const hi = shade(col, 0.35), sh = shade(col, -0.35), mortar = shade(col, -0.6);
+  rect(ctx, px, py, CS, CS, col);
+  rect(ctx, px, py, CS, 1, hi);
+  rect(ctx, px, py + 8, CS, 1, hi);
+  rect(ctx, px, py + 7, CS, 1, mortar);
+  rect(ctx, px, py + 15, CS, 1, mortar);
+  rect(ctx, px + 10, py, 1, 7, mortar);
+  rect(ctx, px + 3, py + 8, 1, 7, mortar);
+  rect(ctx, px + 11, py + 1, 1, 6, sh);
+  rect(ctx, px + 4, py + 9, 1, 6, sh);
+}
+
 function drawBoard() {
   for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < COLS; x++) {
-      const px = x * CELL, py = OY + y * CELL, c = grid[y][x];
-      rect(ctx, px, py, CELL, CELL, (x + y) % 2 ? L.bg : L.bg2);
-      if (c === '#') block(ctx, px, py, CELL, L.wall);
+      const px = cx0(x), py = cy0(y), c = grid[y][x];
+      const bg = (x + y) % 2 ? L.bg : L.bg2;
+      rect(ctx, px, py, CS, CS, bg);
+      const h = (x * 7 + y * 13) % 5;
+      if (h === 0) { rect(ctx, px + 3, py + 5, 1, 1, shade(bg, 0.18)); rect(ctx, px + 11, py + 10, 1, 1, shade(bg, 0.18)); }
+      else if (h === 2) rect(ctx, px + 8, py + 3, 1, 2, shade(bg, 0.12));
+      if (c === '#') drawWall(px, py, L.wall);
       else if (c === '1' || c === '2') {
         const open = gateOpen(c);
         const warn = gateT > GATE_TIME - GATE_WARN && open && (t >> 3) % 2;
         if (!open) {
-          block(ctx, px, py, CELL, '#ff9f1c');
-          rect(ctx, px + 1, py + 3, 6, 2, '#7c2d12');
+          rect(ctx, px, py, CS, CS, '#7c2d12');
+          rect(ctx, px + 1, py + 1, CS - 2, CS - 2, '#ff9f1c');
+          rect(ctx, px + 1, py + 1, CS - 2, 1, '#ffd08a');
+          for (let k = 0; k < 4; k++) rect(ctx, px + 1 + k * 4, py + 4, 2, 8, '#7c2d12'); // grade
+          rect(ctx, px + 1, py + 13, CS - 2, 2, '#c2410c');
         } else {
-          box(ctx, px + 1, py + 1, 6, 6, null, warn ? '#ff4d6d' : shade('#ff9f1c', -0.4));
+          const col = warn ? '#ff4d6d' : shade('#ff9f1c', -0.45);
+          for (let k = 0; k < 6; k++) { // contorno tracejado no chão
+            rect(ctx, px + 2 + k * 2, py + 2, 1, 1, col); rect(ctx, px + 2 + k * 2, py + 13, 1, 1, col);
+            rect(ctx, px + 2, py + 2 + k * 2, 1, 1, col); rect(ctx, px + 13, py + 2 + k * 2, 1, 1, col);
+          }
         }
       } else if (portals[c]) {
         const col = c === 'a' ? '#33d6ff' : '#ff3ea5', k = (t >> 2) % 4;
-        box(ctx, px, py, 8, 8, null, col);
-        box(ctx, px + 2, py + 2, 4, 4, null, k < 2 ? '#ffffff' : col);
-        if (k === 0) rect(ctx, px + 3, py + 3, 2, 2, '#ffffff');
+        rect(ctx, px + 1, py + 1, 14, 14, shade(col, -0.75));
+        box(ctx, px + 1, py + 1, 14, 14, null, col);
+        box(ctx, px + 4, py + 4, 8, 8, null, k < 2 ? '#ffffff' : shade(col, 0.3));
+        rect(ctx, px + 7, py + 7, 2, 2, k === 0 ? '#ffffff' : col);
+        const a = t / 8;
+        for (let j = 0; j < 4; j++) { // faíscas girando
+          const aa = a + (j * Math.PI) / 2;
+          rect(ctx, px + 7 + Math.round(Math.cos(aa) * 5), py + 7 + Math.round(Math.sin(aa) * 5), 2, 2, j % 2 ? '#ffffff' : col);
+        }
       }
     }
   }
 }
 
-function drawFruit(f, gold) {
-  const px = f.x * CELL, py = OY + f.y * CELL, bobY = Math.round(Math.sin(t / 8));
-  if (gold) {
+function drawFruit(f, isGold) {
+  const px = cx0(f.x), py = cy0(f.y) + Math.round(Math.sin(t / 8) * 2);
+  if (isGold) {
     if (f.life < 120 && (t >> 2) % 2) return;
-    const c = (t >> 3) % 2 ? '#ffd23f' : '#fff3b0';
-    rect(ctx, px + 1, py + 3 + bobY, 6, 2, c); rect(ctx, px + 3, py + 1 + bobY, 2, 6, c); rect(ctx, px + 2, py + 2 + bobY, 4, 4, c);
+    const c = (t >> 3) % 2;
+    sprite(ctx, STAR, { y: c ? '#ffb703' : '#ffd23f', Y: c ? '#ffd23f' : '#fff3b0', W: '#ffffff' }, px, py + 1);
+    if ((t >> 2) % 6 === 0) rect(ctx, px + 13, py, 2, 2, '#ffffff');
     return;
   }
-  rect(ctx, px + 1, py + 2 + bobY, 6, 5, '#ff4d6d');
-  rect(ctx, px + 2, py + 1 + bobY, 4, 7, '#ff4d6d');
-  rect(ctx, px + 2, py + 3 + bobY, 1, 2, '#ffb3c1');
-  rect(ctx, px + 4, py + bobY, 1, 2, '#7c4a1e');
-  rect(ctx, px + 5, py + bobY, 2, 1, '#4ade80');
+  sprite(ctx, APPLE, APPLE_PAL, px, py + 1);
 }
 
 function drawSnake() {
   if (mode === 'dead' || mode === 'over') return;
   const n = snake.length;
-  for (let i = n - 1; i >= 0; i--) {
-    const s = snake[i], px = s.x * CELL, py = OY + s.y * CELL;
-    const col = i === 0 ? '#bbf7d0' : i % 2 ? '#4ade80' : '#22c55e';
-    const inset = i === n - 1 ? 2 : 1;
-    rect(ctx, px + inset, py + inset, CELL - inset * 2, CELL - inset * 2, col);
-    const prev = snake[i - 1]; // liga com o segmento da frente (se for vizinho)
-    if (prev && Math.abs(prev.x - s.x) + Math.abs(prev.y - s.y) === 1) {
-      rect(ctx, px + 1 + (prev.x - s.x) * 4, py + 1 + (prev.y - s.y) * 4, 6, 6, i - 1 === 0 ? '#bbf7d0' : col);
+  const pos = (s) => [cx0(s.x), cy0(s.y)];
+  const joined = (a, b) => b && Math.abs(b.x - a.x) + Math.abs(b.y - a.y) === 1;
+  // contorno escuro primeiro, depois o corpo por cima
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = n - 1; i >= 0; i--) {
+      const s = snake[i], [px, py] = pos(s), prev = snake[i - 1];
+      const col = pass === 0 ? '#14532d' : i === 0 ? '#bbf7d0' : i % 2 ? '#4ade80' : '#22c55e';
+      const ins = (i === n - 1 ? 4 : 2) - (pass === 0 ? 1 : 0);
+      rect(ctx, px + ins, py + ins, CS - ins * 2, CS - ins * 2, col);
+      if (joined(s, prev)) {
+        const b = 2 - (pass === 0 ? 1 : 0);
+        rect(ctx, px + b + (prev.x - s.x) * 8, py + b + (prev.y - s.y) * 8, CS - b * 2, CS - b * 2, pass === 0 ? col : i - 1 === 0 ? '#bbf7d0' : col);
+      }
+      if (pass === 1 && i > 0) { // escamas
+        rect(ctx, px + ins + 1, py + ins + 1, 4, 1, shade(col, 0.45));
+        rect(ctx, px + 7, py + 7, 2, 2, shade(col, -0.3));
+      }
     }
   }
-  // olhos
-  const h = snake[0], d = DIRS[dir], px = h.x * CELL, py = OY + h.y * CELL;
-  const ex = d.x ? [px + 4 + d.x, px + 4 + d.x] : [px + 2, px + 5];
-  const ey = d.y ? [py + 4 + d.y, py + 4 + d.y] : [py + 2, py + 5];
-  for (let k = 0; k < 2; k++) rect(ctx, ex[k] - (d.x > 0 ? 0 : d.x < 0 ? 1 : 0), ey[k] - (d.y < 0 ? 1 : 0), 1, 1, '#0b1630');
-  if ((t >> 4) % 4 === 0) rect(ctx, px + 4 + d.x * 4, py + 4 + d.y * 4, 1, 1, '#ff4d6d'); // linguinha
+  // cabeça: olhos virados para a frente e linguinha
+  const h = snake[0], d = DIRS[dir], [px, py] = pos(h);
+  const sx = -d.y, sy = d.x;
+  for (const side of [-1, 1]) {
+    const ex = px + 8 + d.x * 2 + sx * 4 * side, ey = py + 8 + d.y * 2 + sy * 4 * side;
+    rect(ctx, ex - 2, ey - 2, 4, 4, '#ffffff');
+    rect(ctx, ex - 1 + d.x, ey - 1 + d.y, 2, 2, '#0b1630');
+  }
+  if ((t >> 4) % 4 === 0) {
+    const red = '#ff4d6d';
+    if (d.x) {
+      const x0 = d.x > 0 ? px + 16 : px - 4;
+      rect(ctx, x0, py + 7, 4, 2, red);
+      rect(ctx, d.x > 0 ? x0 + 3 : x0, py + 6, 1, 1, red); rect(ctx, d.x > 0 ? x0 + 3 : x0, py + 9, 1, 1, red);
+    } else {
+      const y0 = d.y > 0 ? py + 16 : py - 4;
+      rect(ctx, px + 7, y0, 2, 4, red);
+      rect(ctx, px + 6, d.y > 0 ? y0 + 3 : y0, 1, 1, red); rect(ctx, px + 9, d.y > 0 ? y0 + 3 : y0, 1, 1, red);
+    }
+  }
 }
 
+// Caverna escura: só a luz em volta da cabeça, em blocos de 8 pixels (meia casa)
 function drawDark() {
   const h = snake[0];
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const d = Math.hypot(x - h.x, y - h.y);
-      if (d < LIGHT - 1) continue;
-      ctx.globalAlpha = d < LIGHT ? 0.55 : d < LIGHT + 1 ? 0.85 : 1;
-      rect(ctx, x * CELL, OY + y * CELL, CELL, CELL, '#000000');
+  for (let y = 0; y < ROWS * 2; y++) {
+    for (let x = 0; x < COLS * 2; x++) {
+      const d = Math.hypot((x - 0.5) / 2 - h.x, (y - 0.5) / 2 - h.y);
+      if (d < LIGHT - 1.25) continue;
+      ctx.globalAlpha = d < LIGHT - 0.5 ? 0.35 : d < LIGHT ? 0.6 : d < LIGHT + 0.75 ? 0.85 : 1;
+      rect(ctx, x * 8, VOY + y * 8, 8, 8, '#000000');
     }
   }
   ctx.globalAlpha = 1;
 }
 
 function drawHud() {
-  rect(ctx, 0, 0, W, OY, '#000000');
-  text(ctx, `fase ${lvl + 1} - ${L.name}`, 3, 3, L.accent);
-  text(ctx, `frutas ${eaten}/${L.goal}`, 150, 3, '#ff4d6d', 1, 'center');
-  text(ctx, 'vidas', 196, 3, '#9ca3af');
-  for (let i = 0; i < 3; i++) rect(ctx, 218 + i * 6, 3, 5, 5, i < lives ? '#4ade80' : '#333344');
-  text(ctx, String(score), W - 3, 3, '#ffffff', 1, 'right');
+  rect(ctx, 0, 0, VW, VOY, '#000000');
+  rect(ctx, 0, VOY - 1, VW, 1, shade(L.accent, -0.6));
+  const y = 9;
+  text(ctx, `fase ${lvl + 1} - ${L.name}`, 8, y, L.accent);
+  sprite(ctx, APPLE, APPLE_PAL, 262, y - 5);
+  text(ctx, `${eaten}/${L.goal}`, 282, y, '#ff4d6d');
+  for (let i = 0; i < Math.min(L.goal, 20); i++) rect(ctx, 322 + i * 5, y + 2, 4, 3, i < eaten ? '#ff4d6d' : '#331a22');
+  text(ctx, 'vidas', 440, y, '#9ca3af');
+  for (let i = 0; i < 3; i++) {
+    const on = i < lives, x = 476 + i * 14;
+    rect(ctx, x, y - 1, 10, 9, on ? '#14532d' : '#222230');
+    rect(ctx, x + 1, y, 8, 7, on ? '#4ade80' : '#333344');
+    if (on) { rect(ctx, x + 5, y + 2, 2, 2, '#ffffff'); rect(ctx, x + 6, y + 3, 1, 1, '#0b1630'); }
+  }
+  text(ctx, String(score), VW - 8, y, '#ffffff', 1, 'right');
 }
 
 function draw() {
   ctx.save();
-  if (shake) ctx.translate(Math.round(Math.random() * 2 - 1), Math.round(Math.random() * 2 - 1));
+  if (shake) ctx.translate(Math.round(Math.random() * 4 - 2), Math.round(Math.random() * 4 - 2));
   if (mode === 'profile') flow.draw(ctx, t);
   else if (mode === 'select') {
     drawLevelSelect(ctx, {
@@ -326,15 +426,18 @@ function draw() {
     drawSnake();
     if (fruit) drawFruit(fruit, false);
     if (gold) drawFruit(gold, true);
-    for (const p of particles) rect(ctx, p.x, p.y, 2, 2, p.col);
+    for (const p of particles) {
+      const s = p.life > 18 ? 3 : 2;
+      rect(ctx, X(p.x), X(p.y), s, s, p.col);
+    }
     drawHud();
     const a = L.accent;
     if (mode === 'ready') {
-      ctx.globalAlpha = 0.7; rect(ctx, 0, 50, W, 76, '#000000'); ctx.globalAlpha = 1;
-      stext(ctx, `fase ${lvl + 1}`, W / 2, 56, a, 2, 'center');
-      stext(ctx, L.name, W / 2, 72, '#ffffff', 3, 'center');
-      text(ctx, L.desc, W / 2, 94, '#9ca3af', 1, 'center');
-      if ((t >> 4) % 2) text(ctx, 'setas para comecar', W / 2, 110, a, 1, 'center');
+      ctx.globalAlpha = 0.7; lo.rect(ctx, 0, 50, W, 78, '#000000'); ctx.globalAlpha = 1;
+      lo.stext(ctx, `fase ${lvl + 1}`, W / 2, 56, a, 2, 'center');
+      lo.stext(ctx, L.name, W / 2, 74, '#ffffff', 3, 'center');
+      lo.text(ctx, L.desc, W / 2, 97, '#9ca3af', 1, 'center');
+      if ((t >> 4) % 2) lo.text(ctx, 'setas para começar', W / 2, 112, a, 1, 'center');
     } else if (mode === 'pause') {
       pauseDialog(ctx, pauseSel, a);
     } else if (mode === 'over' && modeT > 20) {
@@ -342,14 +445,14 @@ function draw() {
     } else if (mode === 'win' && modeT > 20) {
       dialog(ctx, [
         ['fase completa!', a, 2],
-        [`bonus ${bonus}`, '#9ca3af'],
+        [`bônus ${bonus}`, '#9ca3af'],
         [`pontos ${score}`, '#ffffff'],
         [newBest ? 'novo recorde!' : '', '#ffd23f'],
         [`enter fase ${lvl + 2}   esc menu`, '#9ca3af'],
       ], a, 74);
     } else if (mode === 'victory' && modeT > 20) {
       dialog(ctx, [
-        ['voce saiu da caverna!', '#ffd23f', 2],
+        ['você saiu da caverna!', '#ffd23f', 2],
         ['todos os labirintos vencidos', '#ffffff'],
         [`pontos ${score}`, '#ffffff'],
         [newBest ? 'novo recorde!' : '', a],
@@ -357,7 +460,7 @@ function draw() {
       ], '#ffd23f', 74, 220);
     }
   }
-  if (isMuted()) text(ctx, 'mudo', W - 4, H - 8, '#ff4d6d', 1, 'right');
+  if (isMuted()) lo.text(ctx, 'mudo', W - 4, H - 8, '#ff4d6d', 1, 'right');
   ctx.restore();
 }
 

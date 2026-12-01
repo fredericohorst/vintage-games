@@ -1,5 +1,6 @@
-// Brick Breaker: raquete, bolinha e paredes de tijolos, com power-ups.
-import { createScreen, rect, box, text, stext, shade } from '../../engine/render.js';
+// Brick Breaker: raquete, bolinha e paredes de tijolos, com power-ups. Roda em 640x360; a lógica
+// (tijolos, raquete, bola e window.bb) continua em coordenadas de 320x180 e o desenho dobra tudo com X().
+import { createScreen, rect, box, text, textWidth, shade, lo } from '../../engine/render.js';
 import { input } from '../../engine/input.js';
 import { run } from '../../engine/loop.js';
 import { sfx, playMusic, stopMusic, isMuted } from '../../engine/audio.js';
@@ -8,7 +9,8 @@ import { createProfileFlow } from '../../engine/profiles.js';
 import { LEVELS, SONG } from './levels.js';
 
 const ID = 'brick-breaker';
-const { ctx, w: W, h: H } = createScreen();
+const { ctx } = createScreen(640, 360);
+const W = 320, H = 180; // tela lógica
 const TOP = 11, WALL = 6; // HUD e espessura das paredes
 const LEFT = WALL, RIGHT = W - WALL, CEIL = TOP + WALL;
 const BW = 16, BH = 7, BX = 16, BY = 24;
@@ -326,88 +328,146 @@ function update() {
   }
 }
 
-// ---------- Desenho ----------
+// ---------- Desenho (640x360: o dobro das coordenadas da lógica) ----------
+const X = (v) => Math.round(v * 2);
+const VW = 640, VH = 360;
+
 function drawBrick(b) {
-  const r = brickRect(b);
-  if (b.steel) {
-    rect(ctx, r.x, r.y, r.w, r.h, '#6b7280');
-    rect(ctx, r.x, r.y, r.w, 1, '#d1d5db');
-    rect(ctx, r.x, r.y + r.h - 1, r.w, 1, '#374151');
-    rect(ctx, r.x + 2, r.y + 2, 1, 1, '#d1d5db'); rect(ctx, r.x + r.w - 3, r.y + 2, 1, 1, '#d1d5db');
+  const r = brickRect(b), x = X(r.x), y = X(r.y), w = r.w * 2, h = r.h * 2;
+  if (b.steel) { // placa de aço rebitada
+    rect(ctx, x, y, w, h, '#6b7280');
+    rect(ctx, x, y + 6, w, 6, '#5b626e');
+    rect(ctx, x, y, w, 2, '#d1d5db');
+    rect(ctx, x, y + 2, 1, h - 2, '#9ca3af');
+    rect(ctx, x, y + h - 2, w, 2, '#374151');
+    rect(ctx, x + w - 1, y + 2, 1, h - 4, '#374151');
+    const sh = (Math.floor(t / 3) + r.x) % 90; // brilho que passa de vez em quando
+    if (sh < w) rect(ctx, x + sh, y + 2, 2, h - 4, '#e5e7eb');
+    for (const [dx, dy] of [[3, 3], [w - 5, 3], [3, h - 5], [w - 5, h - 5]]) { rect(ctx, x + dx, y + dy, 2, 2, '#e5e7eb'); rect(ctx, x + dx + 1, y + dy + 1, 1, 1, '#374151'); }
     return;
   }
   const col = b.max > 1 ? shade(b.col, -0.15 * (b.max - 1)) : b.col;
-  rect(ctx, r.x, r.y, r.w, r.h, col);
-  rect(ctx, r.x, r.y, r.w, 1, shade(col, 0.45));
-  rect(ctx, r.x, r.y + r.h - 1, r.w, 1, shade(col, -0.4));
-  if (b.max > 1) for (let k = 0; k < b.hp; k++) rect(ctx, r.x + 3 + k * 4, r.y + 3, 2, 1, shade(col, 0.6));
+  const hi = shade(col, 0.45), sh = shade(col, -0.4);
+  rect(ctx, x, y, w, h, col);
+  rect(ctx, x, y, w, 2, hi);
+  rect(ctx, x, y + 2, 1, h - 4, hi);
+  rect(ctx, x, y + h - 2, w, 2, sh);
+  rect(ctx, x + w - 1, y + 2, 1, h - 4, sh);
+  rect(ctx, x + 3, y + 3, 6, 1, shade(col, 0.7)); // reflexo
+  if (b.max > 1) for (let k = 0; k < b.hp; k++) { rect(ctx, x + w - 8 - k * 6, y + 5, 4, 3, shade(col, -0.55)); rect(ctx, x + w - 7 - k * 6, y + 5, 2, 2, shade(col, 0.65)); }
   if (b.hp < b.max) { // rachaduras
-    rect(ctx, r.x + 9, r.y + 1, 1, 2, '#000000aa'); rect(ctx, r.x + 10, r.y + 3, 1, 2, '#000000aa');
-    if (b.max - b.hp > 1) rect(ctx, r.x + 4, r.y + 3, 3, 1, '#000000aa');
+    const dk = '#000000aa';
+    for (const [dx, dy] of [[17, 2], [18, 3], [18, 4], [19, 5], [20, 6], [20, 7], [21, 8], [19, 8], [18, 9]]) rect(ctx, x + dx, y + dy, 1, 1, dk);
+    if (b.max - b.hp > 1) for (const [dx, dy] of [[6, 6], [7, 6], [8, 7], [9, 7], [10, 8], [9, 9], [11, 8]]) rect(ctx, x + dx, y + dy, 1, 1, dk);
   }
 }
 
 function drawCore() {
   if (!core || core.dead) return;
-  const x = Math.round(core.x), y = core.y, fl = core.flash > 0;
+  const x = X(core.x), y = X(core.y), w = core.w * 2, h = core.h * 2, fl = core.flash > 0;
   const rage = core.hp < core.max / 2;
-  rect(ctx, x, y, core.w, core.h, fl ? '#ffffff' : '#4b5563');
-  rect(ctx, x + 2, y - 2, core.w - 4, 2, fl ? '#ffffff' : '#6b7280');
-  rect(ctx, x + 2, y + core.h, core.w - 4, 2, fl ? '#ffffff' : '#374151');
+  const c = (col) => (fl ? '#ffffff' : col);
+  rect(ctx, x + 4, y - 4, w - 8, 4, c('#6b7280'));
+  rect(ctx, x + 4, y - 4, w - 8, 1, c('#9ca3af'));
+  rect(ctx, x, y, w, h, c('#4b5563'));
+  rect(ctx, x, y, w, 2, c('#9ca3af'));
+  rect(ctx, x + w - 2, y + 2, 2, h - 2, c('#374151'));
+  rect(ctx, x + 4, y + h, w - 8, 4, c('#374151'));
+  for (let k = 0; k < 3; k++) { rect(ctx, x + 4, y + 6 + k * 5, 8, 2, c('#374151')); rect(ctx, x + w - 12, y + 6 + k * 5, 8, 2, c('#374151')); } // aberturas
   const glow = rage ? ((t >> 2) % 2 ? '#ff4d6d' : '#ffd23f') : (t >> 4) % 2 ? '#ff9f1c' : '#ffd23f';
-  rect(ctx, x + 9, y + 2, 10, 8, '#111827');
-  rect(ctx, x + 11, y + 4, 6, 4, glow);
+  rect(ctx, x + 16, y + 3, 24, 18, '#111827');
+  rect(ctx, x + 18, y + 4, 20, 16, '#1f2937');
+  rect(ctx, x + 20, y + 6, 16, 12, glow);
+  const ball = balls[0], look = ball ? Math.sign(Math.round(ball.x - (core.x + core.w / 2)) || 0) : 0;
+  rect(ctx, x + 25 + look * 4, y + 9, 6, 6, '#3b0410');
+  rect(ctx, x + 22, y + 7, 3, 2, '#ffffff');
+  if (rage && (t >> 1) % 6 === 0) rect(ctx, x + 6 + ((t * 7) % (w - 12)), y - 6, 2, 2, '#ffd23f'); // faíscas
   // barra de vida
-  box(ctx, W / 2 - 40, TOP + 2, 80, 4, '#000000', '#ff4d6d');
-  rect(ctx, W / 2 - 39, TOP + 3, Math.ceil((78 * core.hp) / core.max), 2, '#ff4d6d');
+  box(ctx, VW / 2 - 80, X(TOP) + 4, 160, 8, '#000000', '#ff4d6d');
+  const bw = Math.ceil((156 * core.hp) / core.max);
+  rect(ctx, VW / 2 - 78, X(TOP) + 6, bw, 4, '#ff4d6d');
+  rect(ctx, VW / 2 - 78, X(TOP) + 6, bw, 1, '#ff9fb0');
 }
 
 function drawPaddle() {
-  const x = Math.round(paddle.x - paddle.w / 2), stunned = stun > 0 && (t >> 2) % 2;
-  const body = stunned ? '#9ca3af' : '#e5e7eb';
-  rect(ctx, x + 2, PY, paddle.w - 4, PH, body);
-  rect(ctx, x, PY + 1, paddle.w, PH - 2, body);
-  rect(ctx, x, PY + 1, 4, PH - 2, L.accent); rect(ctx, x + paddle.w - 4, PY + 1, 4, PH - 2, L.accent);
-  rect(ctx, x + 4, PY, paddle.w - 8, 1, '#ffffff');
+  const x = X(paddle.x - paddle.w / 2), y = X(PY), w = paddle.w * 2, h = PH * 2;
+  const stunned = stun > 0 && (t >> 2) % 2;
+  const body = stunned ? '#9ca3af' : '#e5e7eb', acc = stunned ? '#6b7280' : L.accent;
+  rect(ctx, x + 3, y, w - 6, h, body);
+  rect(ctx, x + 1, y + 1, w - 2, h - 2, body);
+  rect(ctx, x, y + 2, w, h - 4, body);
+  rect(ctx, x + 6, y + 1, w - 12, 1, '#ffffff');
+  rect(ctx, x + 3, y + h - 2, w - 6, 1, '#9ca3af');
+  rect(ctx, x + 3, y + h - 1, w - 6, 1, '#6b7280');
+  for (const ex of [x, x + w - 8]) { // pontas coloridas
+    rect(ctx, ex + 1, y + 1, 7, h - 2, acc);
+    rect(ctx, ex, y + 2, 8, h - 4, acc);
+    rect(ctx, ex + 2, y + 2, 4, 1, shade(acc, 0.5));
+  }
+  rect(ctx, x + w / 2 - 4, y + 3, 8, 2, (t >> 4) % 2 ? acc : shade(acc, 0.4)); // luz central
+  if (stun > 0 && (t >> 1) % 3 === 0) rect(ctx, x + ((t * 13) % w), y - 3, 2, 2, '#ffd23f');
 }
 
 function drawBalls() {
   const fire = timers.F > 0;
   for (const b of balls) {
     const c = fire ? ((t >> 1) % 2 ? '#ff4d6d' : '#ff9f1c') : '#ffffff';
-    rect(ctx, b.x - 1, b.y - 1, 3, 3, c);
+    const x = X(b.x) - 2, y = X(b.y) - 2;
+    rect(ctx, x + 1, y, 4, 6, c);
+    rect(ctx, x, y + 1, 6, 4, c);
+    rect(ctx, x + 1, y + 4, 4, 1, fire ? '#b91c1c' : '#9ca3af');
+    rect(ctx, x + 1, y + 1, 2, 2, fire ? '#ffd23f' : '#ffffff');
+    if (!fire) rect(ctx, x + 4, y + 3, 1, 1, '#c7cbd4');
     if (fire && !b.stuck) particles.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 6, col: '#ff9f1c' });
   }
 }
 
 function drawHud() {
-  rect(ctx, 0, 0, W, TOP, '#000000');
-  text(ctx, `fase ${lvl + 1} - ${L.name}`, 3, 3, L.accent);
-  text(ctx, 'vidas', 120, 3, '#9ca3af');
-  for (let i = 0; i < lives; i++) rect(ctx, 142 + i * 6, 3, 5, 5, '#ff3ea5');
-  let px = 180;
+  const top = X(TOP), y = 8;
+  rect(ctx, 0, 0, VW, top, '#000000');
+  text(ctx, `fase ${lvl + 1} - ${L.name}`, 8, y, L.accent);
+  text(ctx, 'vidas', 220, y, '#9ca3af');
+  for (let i = 0; i < lives; i++) { // raquetes em miniatura
+    const x = 256 + i * 16;
+    rect(ctx, x, y + 2, 12, 4, '#e5e7eb'); rect(ctx, x, y + 2, 3, 4, '#ff3ea5'); rect(ctx, x + 9, y + 2, 3, 4, '#ff3ea5');
+  }
+  let px = 352;
   for (const k of ['L', 'F', 'S']) {
     if (timers[k] <= 0 || (timers[k] < 90 && (t >> 2) % 2)) continue;
-    text(ctx, POWERS[k].name, px, 3, POWERS[k].col);
-    px += POWERS[k].name.length * 4 + 6;
+    const name = POWERS[k].name, col = POWERS[k].col;
+    text(ctx, name, px, y, col);
+    const bw = Math.ceil((textWidth(name) * timers[k]) / POWERS[k].time);
+    rect(ctx, px, y + 9, bw, 1, col); // tempo restante
+    px += textWidth(name) + 12;
   }
-  text(ctx, String(score), W - 3, 3, '#ffffff', 1, 'right');
+  text(ctx, String(score), VW - 8, y, '#ffffff', 1, 'right');
 }
 
 function drawField() {
-  rect(ctx, 0, TOP, W, H - TOP, L.bg);
-  ctx.globalAlpha = 0.08;
-  for (let y = CEIL; y < H; y += 12) for (let x = LEFT + ((y / 12) % 2) * 12; x < RIGHT; x += 24) rect(ctx, x, y, 12, 12, '#ffffff');
+  const top = X(TOP), wall = X(WALL), ceil = X(CEIL), left = X(LEFT), right = X(RIGHT);
+  rect(ctx, 0, top, VW, VH - top, L.bg);
+  ctx.globalAlpha = 0.06;
+  for (let y = ceil; y < VH; y += 24) for (let x = left + ((((y - ceil) / 24) % 2) * 24); x < right; x += 48) {
+    rect(ctx, x, y, 24, 24, '#ffffff');
+  }
   ctx.globalAlpha = 1;
-  rect(ctx, 0, TOP, WALL, H - TOP, '#374151'); rect(ctx, RIGHT, TOP, WALL, H - TOP, '#374151');
-  rect(ctx, 0, TOP, W, WALL, '#374151');
-  rect(ctx, WALL - 1, CEIL, 1, H - CEIL, '#6b7280'); rect(ctx, RIGHT, CEIL, 1, H - CEIL, '#6b7280');
-  rect(ctx, WALL - 1, CEIL - 1, W - WALL * 2 + 2, 1, '#6b7280');
+  // paredes de metal com painéis e rebites
+  const metal = '#374151', edge = '#6b7280', dark = '#1f2937';
+  rect(ctx, 0, top, wall, VH - top, metal); rect(ctx, right, top, wall, VH - top, metal);
+  rect(ctx, 0, top, VW, wall, metal);
+  for (let y = ceil + 10; y < VH; y += 40) {
+    for (const x of [0, right]) { rect(ctx, x, y, wall, 1, dark); rect(ctx, x, y + 1, wall, 1, '#4b5563'); rect(ctx, x + 5, y + 18, 2, 2, edge); }
+  }
+  for (let x = 40; x < VW; x += 60) { rect(ctx, x, top, 1, wall, dark); rect(ctx, x + 1, top, 1, wall, '#4b5563'); rect(ctx, x + 28, top + 5, 2, 2, edge); }
+  rect(ctx, 0, top, VW, 1, '#4b5563');
+  rect(ctx, wall - 2, ceil, 2, VH - ceil, edge); rect(ctx, right, ceil, 2, VH - ceil, edge);
+  rect(ctx, wall - 2, ceil - 2, VW - wall * 2 + 4, 2, edge);
+  rect(ctx, wall - 2, ceil - 2, 1, VH - ceil + 2, '#9ca3af'); rect(ctx, right + 1, ceil - 2, 1, VH - ceil + 2, '#9ca3af');
 }
 
 function draw() {
   ctx.save();
-  if (shake) ctx.translate(Math.round(Math.random() * 2 - 1), Math.round(Math.random() * 2 - 1));
+  if (shake) ctx.translate(Math.round(Math.random() * 4 - 2), Math.round(Math.random() * 4 - 2));
   if (mode === 'profile') flow.draw(ctx, t);
   else if (mode === 'select') {
     drawLevelSelect(ctx, {
@@ -419,46 +479,57 @@ function draw() {
     drawField();
     for (const b of bricks) if (!b.dead) drawBrick(b);
     drawCore();
-    for (const bm of bombs) { rect(ctx, bm.x, bm.y, 3, 4, '#ff4d6d'); rect(ctx, bm.x + 1, bm.y - 1, 1, 1, (t >> 2) % 2 ? '#ffd23f' : '#ffffff'); }
+    for (const bm of bombs) {
+      const x = X(bm.x), y = X(bm.y);
+      rect(ctx, x + 1, y, 4, 8, '#ff4d6d'); rect(ctx, x, y + 1, 6, 6, '#ff4d6d');
+      rect(ctx, x + 1, y + 1, 2, 2, '#ff9fb0'); rect(ctx, x + 1, y + 6, 4, 1, '#9f1239');
+      rect(ctx, x + 2, y - 2, 1, 2, '#9ca3af');
+      rect(ctx, x + 2, y - 4, 2, 2, (t >> 2) % 2 ? '#ffd23f' : '#ffffff');
+    }
     for (const c of caps) {
-      const col = POWERS[c.kind].col;
-      rect(ctx, c.x + 1, c.y, c.w - 2, c.h, col); rect(ctx, c.x, c.y + 1, c.w, c.h - 2, col);
-      text(ctx, c.kind, c.x + 4, c.y, '#000000');
+      const col = POWERS[c.kind].col, x = X(c.x), y = X(c.y), w = c.w * 2, h = c.h * 2;
+      rect(ctx, x + 2, y, w - 4, h, col); rect(ctx, x, y + 2, w, h - 4, col);
+      rect(ctx, x + 3, y + 1, w - 6, 1, shade(col, 0.6));
+      rect(ctx, x + 2, y + h - 2, w - 4, 1, shade(col, -0.35));
+      text(ctx, c.kind, x + w / 2, y + 2, '#000000', 1, 'center');
     }
     if (mode !== 'dead') { drawPaddle(); drawBalls(); }
-    for (const p of particles) rect(ctx, p.x, p.y, 2, 2, p.col);
+    for (const p of particles) {
+      const s = p.life > 20 ? 3 : 2;
+      rect(ctx, X(p.x), X(p.y), s, s, p.col);
+    }
     drawHud();
     const a = L.accent;
-    if (mode === 'play' && balls.some((b) => b.stuck) && (t >> 4) % 2) text(ctx, 'z ou espaco lanca', W / 2, 150, '#9ca3af', 1, 'center');
+    if (mode === 'play' && balls.some((b) => b.stuck) && (t >> 4) % 2) lo.text(ctx, 'z ou espaço lança', W / 2, 150, '#9ca3af', 1, 'center');
     if (mode === 'ready') {
-      ctx.globalAlpha = 0.7; rect(ctx, 0, 92, W, 64, '#000000'); ctx.globalAlpha = 1;
-      stext(ctx, `fase ${lvl + 1}`, W / 2, 96, a, 2, 'center');
-      stext(ctx, L.name, W / 2, 110, '#ffffff', 2, 'center');
-      text(ctx, L.desc, W / 2, 126, '#9ca3af', 1, 'center');
-      if ((t >> 4) % 2) text(ctx, 'enter para comecar   setas movem', W / 2, 140, a, 1, 'center');
+      ctx.globalAlpha = 0.7; lo.rect(ctx, 0, 92, W, 64, '#000000'); ctx.globalAlpha = 1;
+      lo.stext(ctx, `fase ${lvl + 1}`, W / 2, 96, a, 2, 'center');
+      lo.stext(ctx, L.name, W / 2, 111, '#ffffff', 2, 'center');
+      lo.text(ctx, L.desc, W / 2, 127, '#9ca3af', 1, 'center');
+      if ((t >> 4) % 2) lo.text(ctx, 'enter para começar   setas movem', W / 2, 141, a, 1, 'center');
     } else if (mode === 'pause') {
       pauseDialog(ctx, pauseSel, a);
     } else if (mode === 'over' && modeT > 20) {
       dialog(ctx, [['fim de jogo', '#ff4d6d', 2], [`pontos ${score}`, '#ffffff'], ['enter tentar de novo', '#9ca3af'], ['esc escolher fase', '#6b7280']], '#ff4d6d', 60);
     } else if (mode === 'win' && modeT > 20) {
       dialog(ctx, [
-        ['parede no chao!', a, 2],
-        [`bonus de vidas ${bonus}`, '#9ca3af'],
+        ['parede no chão!', a, 2],
+        [`bônus de vidas ${bonus}`, '#9ca3af'],
         [`pontos ${score}`, '#ffffff'],
         [newBest ? 'novo recorde!' : '', '#ffd23f'],
         [`enter fase ${lvl + 2}   esc menu`, '#9ca3af'],
       ], a, 74);
     } else if (mode === 'victory' && modeT > 20) {
       dialog(ctx, [
-        ['fortaleza destruida!', '#ffd23f', 2],
-        ['o nucleo virou poeira', '#ffffff'],
+        ['fortaleza destruída!', '#ffd23f', 2],
+        ['o núcleo virou poeira', '#ffffff'],
         [`pontos ${score}`, '#ffffff'],
         [newBest ? 'novo recorde!' : '', a],
         ['enter voltar', '#9ca3af'],
       ], '#ffd23f', 74, 220);
     }
   }
-  if (isMuted()) text(ctx, 'mudo', W - 4, H - 8, '#ff4d6d', 1, 'right');
+  if (isMuted()) lo.text(ctx, 'mudo', W - 4, H - 8, '#ff4d6d', 1, 'right');
   ctx.restore();
 }
 

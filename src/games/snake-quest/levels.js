@@ -57,7 +57,7 @@ export const LEVELS = [
     },
   },
   {
-    name: 'Caverna Escura', desc: '20 frutas. so a luz da cabeca.',
+    name: 'Caverna Escura', desc: '20 frutas. só a luz da cabeça.',
     goal: 20, speed: 7, start: { x: 5, y: 1, dir: 'right' }, dark: true,
     accent: '#b05cff', swatch: ['#b05cff', '#3b0764', '#05020a'], bg: '#0c0614', bg2: '#100818', wall: '#6b21a8',
     build() {
