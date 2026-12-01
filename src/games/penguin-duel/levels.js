@@ -1,35 +1,35 @@
-// Cenarios do Penguin Duel. gravity em px/frame²; wind = vento maximo (sorteado a cada rodada);
+// Cenarios do Penguin Duel (em 640x360). gravity em px/frame²; wind = vento maximo (sorteado a cada rodada);
 // local = arma tipica do lugar; water = linha d'agua (cair abaixo dela e splash).
 export const SCENES = [
   {
     id: 'antartica', name: 'Antartica', desc: 'gelo e neve. aprenda a mirar.',
     accent: '#9ad8ff', swatch: ['#ffffff', '#b8def7', '#5b9bd5'],
-    gravity: 0.1, wind: 5, local: 'neve', song: 'polar',
+    gravity: 0.2, wind: 5, local: 'neve', song: 'polar',
   },
   {
     id: 'icebergs', name: 'Icebergs', desc: 'o gelo balanca. cuidado com o mar.',
     accent: '#4dabf7', swatch: ['#cfeaff', '#4dabf7', '#1c5d99'],
-    gravity: 0.1, wind: 7, local: 'neve', song: 'polar', water: 150,
+    gravity: 0.2, wind: 7, local: 'neve', song: 'polar', water: 300,
   },
   {
     id: 'amazonia', name: 'Amazonia', desc: 'as copas seguram os tiros baixos.',
     accent: '#4ade80', swatch: ['#388e3c', '#6b4423', '#b7e4c7'],
-    gravity: 0.1, wind: 4, local: 'cupuacu', song: 'mata',
+    gravity: 0.2, wind: 4, local: 'cupuacu', song: 'mata',
   },
   {
     id: 'praia', name: 'Praia do Rio', desc: 'vento forte vindo do mar.',
     accent: '#ffd23f', swatch: ['#f0cf7a', '#1f8fd1', '#2e8b3e'],
-    gravity: 0.1, wind: 12, local: 'coco', song: 'praia',
+    gravity: 0.2, wind: 12, local: 'coco', song: 'praia',
   },
   {
     id: 'paulista', name: 'Av. Paulista', desc: 'predios altos na noite de sp.',
     accent: '#ff9f1c', swatch: ['#4c566a', '#ffd36b', '#0b1026'],
-    gravity: 0.1, wind: 8, local: 'pastel', song: 'cidade',
+    gravity: 0.2, wind: 8, local: 'pastel', song: 'cidade',
   },
   {
     id: 'lua', name: 'Lua', desc: 'gravidade baixa e nenhum vento.',
     accent: '#e5e7eb', swatch: ['#b3b3b3', '#2b6cb0', '#000000'],
-    gravity: 0.04, wind: 0, local: 'estrela', song: 'lua',
+    gravity: 0.08, wind: 0, local: 'estrela', song: 'lua',
   },
 ];
 
@@ -46,8 +46,8 @@ export const NO_WEATHER = { id: 'none', name: 'sem atmosfera', wind: 1 };
 // wind: quanto o vento desvia; radius: tamanho da cratera; jitter: variacao da forca.
 // As armas locais (local: true) sorteiam o estrago no impacto.
 export const AMMO = {
-  sardinha: { name: 'sardinha', wind: 0.3, radius: 7 },
-  atum: { name: 'atum', wind: 1.4, radius: 13, jitter: 0.07 },
+  sardinha: { name: 'sardinha', wind: 0.3, radius: 14 },
+  atum: { name: 'atum', wind: 1.4, radius: 26, jitter: 0.07 },
   neve: { name: 'bola de neve', wind: 1, local: true, poof: 0.2 },
   cupuacu: { name: 'cupuacu', wind: 0.15, grav: 0.8, local: true },
   coco: { name: 'coco', wind: 0.8, bounce: true, local: true },

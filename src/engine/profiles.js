@@ -3,12 +3,15 @@
 // sessao = { profile, slot, label, get(), set(progresso) }.
 // Jogos de dupla chamam reset({ prompt, exclude, memo }) para escolher o segundo jogador:
 // `exclude` esconde o id do primeiro e `memo` separa o "ultimo escolhido" de cada lado.
-import { W, H, rect, box, block, text, stext, shade } from './render.js';
+import { lo, shade } from './render.js';
 import { input, setTextCapture } from './input.js';
 import { sfx } from './audio.js';
 import { save, MAX_PROFILES } from './save.js';
 import { dialog, navigate, wavyTitle } from './ui.js';
 
+// Desenhado em coordenadas de 320x180 com `lo`: serve às duas resoluções
+const { rect, box, block, text, stext } = lo;
+const W = 320, H = 180;
 const MAX_NAME = 10;
 // Teclado na tela (para controle): 10 colunas
 const KEYS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', ' ', '<', 'OK'];

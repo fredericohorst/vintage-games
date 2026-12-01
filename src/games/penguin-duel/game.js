@@ -1,5 +1,7 @@
 // Penguin Duel: artilharia por turnos. Dois pinguins-imperadores arremessam peixes um no outro.
-import { createScreen, rect, box, text, stext, sprite, shade } from '../../engine/render.js';
+// Roda em 640x360: o terreno e os sprites tem o dobro de detalhe. As telas de menu usam `lo`
+// (coordenadas de 320x180), como ui.js e profiles.js.
+import { createScreen, rect, box, text, stext, sprite, shade, textWidth, lo as L } from '../../engine/render.js';
 import { input } from '../../engine/input.js';
 import { run } from '../../engine/loop.js';
 import { sfx, playMusic, stopMusic, isMuted } from '../../engine/audio.js';
@@ -9,10 +11,10 @@ import { SCENES, AMMO, SONGS, WEATHER, NO_WEATHER } from './levels.js';
 import { createTerrain, drawSky, drawFront } from './terrain.js';
 
 const ID = 'penguin-duel';
-const { ctx, w: W, h: H } = createScreen();
-const TOP = 11; // altura da HUD
-const VMAX = 7.2; // velocidade com forca 100
-const WIND_K = 0.0018; // aceleracao por ponto de vento
+const { ctx, w: W, h: H } = createScreen(640, 360);
+const TOP = 22; // altura da HUD
+const VMAX = 14.4; // velocidade com forca 100
+const WIND_K = 0.0036; // aceleracao por ponto de vento
 const ROUNDS = 2; // rodadas para vencer (melhor de 3)
 const COLORS = ['#ffffff', '#9ad8ff', '#ffd23f', '#ff9f1c', '#4dabf7', '#e5e7eb'];
 const CPU_COLOR = '#9ca3af';
@@ -38,24 +40,38 @@ let t = 0, modeT = 0, shake = 0, pauseSel = 0, holdT = 0;
 const setMode = (m) => { mode = m; modeT = 0; };
 
 // ---------- Pinguim ----------
+// 17x25, olhando para a direita
 const PENG = [
-  '...KKK...',
-  '..KKKKK..',
-  '..KKKWKK.',
-  '..KKKKKOO',
-  '..YKKKK..',
-  '.KYWWWKK.',
-  '.KWWWWWK.',
-  'KKWWWWWK.',
-  'KKWWWWWK.',
-  '.KWWWWWK.',
-  '.KWWWWWK.',
-  '..WWWWW..',
-  '..OO.OO..',
+  '......KKKKK......',
+  '....KKKKKKKKK....',
+  '...KGGKKKKKKKK...',
+  '...KKKKKKKKWKK...',
+  '..KKKKKKKKKKKOO..',
+  '..KKKKKKKKKKKKOOO',
+  '..KKKKKKKKYYKK...',
+  '..KKKKKKKYYYK....',
+  '.KKKKKKYYWWWK....',
+  '.KKKKKYWWWWWWK...',
+  '.KKKKKWWWWWWWK...',
+  'KKKKKWWWWWWWWWK..',
+  'KGKKKWWWWWWWWWK..',
+  'KGKKKWWWWWWWWWK..',
+  'KKKKKWWWWWWWWWWK.',
+  'KKKKKWWWWWWWWWWK.',
+  'KKKKKWWWWWWWWWWK.',
+  '.KKKKWWWWWWWWWWK.',
+  '.KKKKWWWWWWWWWgK.',
+  '.KKKKgWWWWWWWggK.',
+  '..KKKKgWWWWWggK..',
+  '..KKKKKgggggKK...',
+  '...KKKKKKKKKK....',
+  '....OOO..OOO.....',
+  '...OOOO.OOOO.....',
 ];
+const SW = 17, SH = 25;
 // Deitado (atingido): gira o desenho 90 graus
 const PENG_DOWN = PENG[0].split('').map((_, c) => PENG.map((row) => row[c]).reverse().join(''));
-const PENG_PAL = { K: '#1a1d2e', W: '#f5f5f0', Y: '#ffc531', O: '#ff8c1a' };
+const PENG_PAL = { K: '#1a1d2e', G: '#2f3550', W: '#f5f5f0', g: '#d4d6dc', Y: '#ffc531', O: '#ff8c1a' };
 
 const nameOf = (i) => (i === 0 ? s1.profile.name : vsCpu ? 'CPU' : s2.profile.name);
 const colorOf = (i) => (i === 0 ? s1.profile.color : vsCpu ? CPU_COLOR : s2.profile.color);
@@ -69,9 +85,9 @@ function makePenguin(side, x, prev) {
   };
 }
 const ammoList = (p) => ['sardinha', 'atum', ...(p.local > 0 ? [S.local] : [])];
-const hand = (p) => ({ x: p.x + p.dir * 4, y: p.y - 9 + bob });
-const inBox = (p, x, y) => Math.abs(x - p.x) <= 4 && y >= p.y - 12 + bob && y <= p.y + bob;
-const grounded = (p) => [-2, -1, 0, 1, 2].some((k) => terrain.at(p.x + k, p.y));
+const hand = (p) => ({ x: p.x + p.dir * 8, y: p.y - 18 + bob });
+const inBox = (p, x, y) => Math.abs(x - p.x) <= 8 && y >= p.y - 24 + bob && y <= p.y + bob;
+const grounded = (p) => [-4, -3, -2, -1, 0, 1, 2, 3, 4].some((k) => terrain.at(p.x + k, p.y));
 
 // ---------- Partida ----------
 function startMatch(i) {
@@ -110,7 +126,7 @@ function chooseWeather(i) {
   else setMode('weather');
 }
 
-function burst(x, y, cols, n, speed = 2, up = 0) {
+function burst(x, y, cols, n, speed = 4, up = 0) {
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, s = Math.random() * speed;
     particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - up, life: 18 + Math.random() * 24, col: cols[i % cols.length] });
@@ -136,9 +152,9 @@ function throwFrom(p) {
 // Sorteio da arma local: de "pff" a explosao enorme
 function rollLocal() {
   const q = Math.random();
-  if (q < 0.3) return { r: 3, label: 'pff...' };
-  if (q < 0.7) return { r: RI(8, 13), label: '' };
-  return { r: RI(19, 26), label: 'bum!!' };
+  if (q < 0.3) return { r: 6, label: 'pff...' };
+  if (q < 0.7) return { r: RI(16, 26), label: '' };
+  return { r: RI(38, 52), label: 'bum!!' };
 }
 
 function explode(pr) {
@@ -147,7 +163,7 @@ function explode(pr) {
   let r = A.radius, label = '';
   if (A.local) {
     const roll = rollLocal();
-    r = Math.max(3, Math.round(roll.r * (pr.child ? 0.6 : 1)));
+    r = Math.max(6, Math.round(roll.r * (pr.child ? 0.6 : 1)));
     label = roll.label;
   }
   blast(pr.x, pr.y, r, label, pr.key);
@@ -155,20 +171,20 @@ function explode(pr) {
 
 function blast(x, y, r, label, key) {
   terrain.carve(Math.round(x), Math.round(y - bob), r);
-  for (const p of peng) if (!p.out && Math.hypot(p.x - x, p.y - 6 + bob - y) < r + 5) p.hit = true;
+  for (const p of peng) if (!p.out && Math.hypot(p.x - x, p.y - 12 + bob - y) < r + 10) p.hit = true;
   const cols = key === 'estrela' ? ['#ffd23f', '#ffffff', '#ff9f1c'] : ['#ffffff', '#ffd23f', '#ff9f1c', '#9ca3af'];
-  burst(x, y, cols, 8 + r * 2, 1 + r / 8);
-  if (key === 'estrela') { burst(x, y, ['#ffd23f', '#fff3b0'], 24, 3.5); sfx('sparkle'); }
-  shake = Math.min(14, Math.round(r / 2) + 2);
-  sfx(r >= 18 ? 'bigboom' : r <= 4 ? 'pff' : 'boom');
-  if (label) popups.push({ x, y: y - 10, s: label, life: 70, col: r <= 4 ? '#9ca3af' : '#ffd23f' });
+  burst(x, y, cols, 8 + r, 2 + r / 8);
+  if (key === 'estrela') { burst(x, y, ['#ffd23f', '#fff3b0'], 30, 7); sfx('sparkle'); }
+  shake = Math.min(14, Math.round(r / 4) + 2);
+  sfx(r >= 36 ? 'bigboom' : r <= 8 ? 'pff' : 'boom');
+  if (label) popups.push({ x, y: y - 20, s: label, life: 70, col: r <= 8 ? '#9ca3af' : '#ffd23f' });
   let loose = terrain.dropLoose();
-  if (loose.length > 2500) { const k = Math.ceil(loose.length / 2500); loose = loose.filter((_, i) => i % k === 0); }
-  for (const d of loose) debris.push({ x: d.x, y: d.y + bob, vx: R(-0.3, 0.3), vy: 0, life: R(40, 80), c: d.c });
+  if (loose.length > 6000) { const k = Math.ceil(loose.length / 6000); loose = loose.filter((_, i) => i % k === 0); }
+  for (const d of loose) debris.push({ x: d.x, y: d.y + bob, vx: R(-0.6, 0.6), vy: 0, life: R(40, 80), c: d.c });
 }
 
 function splash(x, y) {
-  burst(x, y, ['#ffffff', '#9fd0f2', '#4dabf7'], 18, 1.6, 1.5);
+  burst(x, y, ['#ffffff', '#9fd0f2', '#4dabf7'], 24, 3.2, 3);
   sfx('splash');
 }
 
@@ -177,8 +193,8 @@ function updateProj(pr) {
   pr.age++;
   if (pr.poofAt && pr.age === pr.poofAt) {
     pr.dead = true;
-    burst(pr.x, pr.y, ['#ffffff', '#e3f2fd'], 14, 1.2);
-    popups.push({ x: pr.x, y: pr.y - 8, s: 'desmanchou!', life: 70, col: '#9ca3af' });
+    burst(pr.x, pr.y, ['#ffffff', '#e3f2fd'], 18, 2.4);
+    popups.push({ x: pr.x, y: pr.y - 16, s: 'desmanchou!', life: 70, col: '#9ca3af' });
     sfx('pff');
     return;
   }
@@ -186,15 +202,15 @@ function updateProj(pr) {
   pr.vy += gravity() * (A.grav || 1);
   if (A.split && !pr.child && pr.vy >= 0 && pr.age > 5) {
     pr.dead = true;
-    for (const dvx of [-0.9, 0, 0.9]) projs.push({ ...pr, vx: pr.vx + dvx, child: true, dead: false });
-    burst(pr.x, pr.y, ['#e8b04b', '#c98a2b'], 8, 1);
+    for (const dvx of [-1.8, 0, 1.8]) projs.push({ ...pr, vx: pr.vx + dvx, child: true, dead: false });
+    burst(pr.x, pr.y, ['#e8b04b', '#c98a2b'], 12, 2);
     sfx('split');
     return;
   }
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(pr.vx), Math.abs(pr.vy))));
   for (let k = 0; k < n; k++) {
     pr.x += pr.vx / n; pr.y += pr.vy / n;
-    if (pr.x < -40 || pr.x > W + 40 || pr.y >= H) { pr.dead = true; return; }
+    if (pr.x < -80 || pr.x > W + 80 || pr.y >= H) { pr.dead = true; return; }
     if (pr.y < 0) continue;
     if (terrain.water && pr.y >= terrain.water && !terrain.at(pr.x, pr.y - bob)) { pr.dead = true; splash(pr.x, terrain.water); return; }
     for (const p of peng) {
@@ -225,7 +241,7 @@ function simulate(p, angle, force, key, target) {
     const n = Math.max(1, Math.ceil(Math.max(Math.abs(vx), Math.abs(vy))));
     for (let k = 0; k < n; k++) {
       x += vx / n; y += vy / n;
-      if (x < -40 || x > W + 40 || y >= H) return { x, hit: false };
+      if (x < -80 || x > W + 80 || y >= H) return { x, hit: false };
       if (y < 0) continue;
       if (terrain.water && y >= terrain.water && !terrain.at(x, y - bob)) return { x, hit: false };
       if (inBox(target, x, y)) return { x, hit: true };
@@ -246,7 +262,7 @@ function planCpu(p, target) {
   for (const angle of [30, 40, 50, 60, 70, 80]) {
     for (let force = 10; force <= 100; force += 2) {
       const r = simulate(p, angle, force, key, target);
-      const d = r.hit ? -1 : Math.abs(r.x - target.x) + (Math.abs(r.x - p.x) < 16 ? 500 : 0);
+      const d = r.hit ? -1 : Math.abs(r.x - target.x) + (Math.abs(r.x - p.x) < 32 ? 1000 : 0);
       if (d < best.d) best = { d, angle, force };
     }
   }
@@ -289,11 +305,11 @@ function updatePenguins() {
     if (p.throwT > 0) p.throwT--;
     if (p.out) continue;
     if (grounded(p)) { p.vy = 0; continue; }
-    p.vy = Math.min(4, p.vy + 0.2);
+    p.vy = Math.min(8, p.vy + 0.4);
     for (let k = 0; k < Math.ceil(p.vy); k++) {
       p.y++;
       if (terrain.water && p.y >= terrain.water) { p.out = true; splash(p.x, terrain.water); break; }
-      if (p.y >= H + 14) { p.out = true; sfx('hurt'); break; }
+      if (p.y >= H + 28) { p.out = true; sfx('hurt'); break; }
       if (grounded(p)) break;
     }
   }
@@ -445,10 +461,10 @@ function startProfiles() {
 function update() {
   t++; modeT++;
   if (shake > 0) shake--;
-  bob = S.id === 'icebergs' && mode !== 'select' ? Math.round(Math.sin(t / 45) * 1.5) : 0;
-  particles = particles.filter((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.vx *= 0.97; return --p.life > 0; });
-  debris = debris.filter((d) => { d.x += d.vx; d.y += d.vy; d.vy += 0.15; return --d.life > 0 && d.y < H; });
-  popups = popups.filter((p) => { p.y -= 0.3; return --p.life > 0; });
+  bob = S.id === 'icebergs' && mode !== 'select' ? Math.round(Math.sin(t / 45) * 3) : 0;
+  particles = particles.filter((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.vx *= 0.97; return --p.life > 0; });
+  debris = debris.filter((d) => { d.x += d.vx; d.y += d.vy; d.vy += 0.3; return --d.life > 0 && d.y < H; });
+  popups = popups.filter((p) => { p.y -= 0.6; return --p.life > 0; });
   if (['ready', 'play', 'pause', 'round'].includes(mode)) updateWeather();
 
   switch (mode) {
@@ -502,98 +518,107 @@ function drawPenguin(p) {
   if (p.out) return;
   const x = Math.round(p.x), y = Math.round(p.y + bob), col = colorOf(p.side), moon = S.id === 'lua';
   if (p.hit) {
-    sprite(ctx, PENG_DOWN, PENG_PAL, x - 6, y - 9, p.dir < 0);
+    sprite(ctx, PENG_DOWN, PENG_PAL, x - 12, y - SW, p.dir < 0);
     for (let k = 0; k < 3; k++) { // estrelinhas de tontura
-      const a = t / 8 + (k * Math.PI * 2) / 3;
-      rect(ctx, x + Math.cos(a) * 7, y - 12 + Math.sin(a) * 2, 2, 2, '#ffd23f');
+      const a = t / 8 + (k * Math.PI * 2) / 3, sx = x + Math.cos(a) * 14, sy = y - 24 + Math.sin(a) * 4;
+      rect(ctx, sx - 1, sy, 3, 1, '#ffd23f'); rect(ctx, sx, sy - 1, 1, 3, '#ffd23f');
     }
     return;
   }
-  const sx = x - 4, sy = y - 13, flip = p.dir < 0, fx = (c) => (flip ? sx + 8 - c : sx + c);
-  if (moon) rect(ctx, fx(-1), sy + 5, 2, 6, '#9ca3af'); // mochila do traje
+  const sx = x - 8, sy = y - SH, flip = p.dir < 0;
+  // retangulo em coordenadas do sprite, espelhado quando o pinguim olha para a esquerda
+  const fr = (c, yy, w, h, color) => rect(ctx, flip ? sx + SW - c - w : sx + c, sy + yy, w, h, color);
+  if (moon) { fr(-3, 10, 4, 12, '#9ca3af'); fr(-3, 10, 4, 1, '#d1d5db'); fr(-2, 14, 2, 2, '#ff4d6d'); } // mochila do traje
   sprite(ctx, PENG, PENG_PAL, sx, sy, flip);
   // cachecol na cor do jogador
-  for (let c = 2; c <= 6; c++) rect(ctx, fx(c), sy + 5, 1, 1, col);
-  rect(ctx, fx(1), sy + 6, 1, 2, col);
-  if (p.throwT > 0) { rect(ctx, fx(8), sy + 4, 1, 4, '#1a1d2e'); rect(ctx, fx(9), sy + 3, 1, 2, '#1a1d2e'); }
+  fr(5, 8, 8, 2, col);
+  fr(5, 9, 8, 1, shade(col, -0.25));
+  fr(3, 9, 2, 5, col);
+  fr(3, 13, 2, 1, shade(col, -0.25));
+  if (p.throwT > 0) { fr(15, 9, 2, 6, '#1a1d2e'); fr(17, 6, 2, 4, '#1a1d2e'); }
   if (moon) { // capacete
     ctx.globalAlpha = 0.75;
-    for (let k = 0; k < 20; k++) {
-      const a = (k / 20) * Math.PI * 2;
-      rect(ctx, sx + 4 + Math.round(Math.cos(a) * 6), sy + 3 + Math.round(Math.sin(a) * 5), 1, 1, '#cfe8ff');
+    const cx = flip ? sx + SW - 1 - 9 : sx + 9;
+    for (let k = 0; k < 44; k++) {
+      const a = (k / 44) * Math.PI * 2;
+      rect(ctx, cx + Math.round(Math.cos(a) * 12), sy + 5 + Math.round(Math.sin(a) * 10), 1, 1, '#cfe8ff');
     }
+    rect(ctx, cx + (flip ? -7 : 5), sy - 1, 2, 3, '#ffffff'); // brilho
     ctx.globalAlpha = 1;
   }
 }
 
-function drawAmmo(key, x, y, dir, size = 1) {
-  x = Math.round(x); y = Math.round(y);
-  const f = (dx) => x + dx * dir;
-  if (key === 'sardinha') {
-    rect(ctx, x - 2, y - 1, 4, 2, '#c0c8d0'); rect(ctx, f(-3), y - 1, 1, 2, '#8a96a3'); rect(ctx, f(1), y - 1, 1, 1, '#1a1d2e');
-  } else if (key === 'atum') {
-    rect(ctx, x - 3, y - 1, 6, 3, '#2b4f81'); rect(ctx, x - 3, y + 1, 6, 1, '#9fb4c8');
-    rect(ctx, f(-4), y - 2, 1, 5, '#22406a'); rect(ctx, f(2), y - 1, 1, 1, '#ffffff');
-  } else if (key === 'neve') {
-    rect(ctx, x - 1, y - 2, 3, 5, '#ffffff'); rect(ctx, x - 2, y - 1, 5, 3, '#ffffff'); rect(ctx, x + 1, y + 1, 1, 1, '#b8def7');
-  } else if (key === 'cupuacu') {
-    rect(ctx, x - 2, y - 2, 5, 4, '#8b5a2b'); rect(ctx, x - 3, y - 1, 7, 2, '#8b5a2b'); rect(ctx, x - 1, y - 1, 1, 1, '#a8743f'); rect(ctx, x + 1, y, 1, 1, '#6b4423');
-  } else if (key === 'coco') {
-    rect(ctx, x - 2, y - 2, 4, 4, '#6b4423'); rect(ctx, x - 1, y - 2, 2, 1, '#8d6e4a'); rect(ctx, x, y, 1, 1, '#3b2414');
-  } else if (key === 'pastel') {
-    rect(ctx, x - 3 * size, y - 1, 6 * size, 3, '#e8b04b'); rect(ctx, x - 3 * size, y - 2, 6 * size, 1, '#c98a2b');
-  } else {
-    const c = (t >> 2) % 2 ? '#ffd23f' : '#fff3b0';
-    rect(ctx, x - 2, y, 5, 1, c); rect(ctx, x, y - 2, 1, 5, c); rect(ctx, x - 1, y - 1, 3, 3, c);
-  }
+// Municoes em pixel art (olhando para a direita)
+const AMMO_ART = {
+  sardinha: [['T...bbbb..', 'TT.bSSSSb.', 'TTbSSSSSKS', 'TT.bLLLLb.', 'T...bbbb..'],
+    { T: '#8a96a3', b: '#8a96a3', S: '#c0c8d0', L: '#e5e9ee', K: '#1a1d2e' }],
+  atum: [['T....DDDDD...', 'TT.DDDDDDDDD.', 'TTDDDDDDDDDWD', 'TTDLLLLLLLLD.', 'TT.LLLLLLLL..', 'T....LLLL....'],
+    { T: '#22406a', D: '#2b4f81', L: '#9fb4c8', W: '#ffffff' }],
+  neve: [['..WWWW..', '.WWWWWW.', 'WWWWWWWW', 'WWWWWWBW', 'WWWWWWBW', 'WWWWWBBW', '.WWBBBB.', '..BBBB..'],
+    { W: '#ffffff', B: '#b8def7' }],
+  cupuacu: [['....hhhh....', '..hMMMMMMh..', '.MMMlMMMMMM.', 'MMMMMMMMlMMM', 'MMlMMMMMMMMM', 'MMMMMMlMMMMM', '.MMMMMMMMMd.', '..dMMMMMMd..', '....dddd....'],
+    { M: '#8b5a2b', h: '#a8743f', l: '#a8743f', d: '#6b4423' }],
+  coco: [['..hhhhh..', '.hCCCCCh.', 'hCCCCCCCC', 'CCCkCkCCC', 'CCCCkCCCC', 'CCCCCCCCd', 'CCCCCCCCd', '.CCCCCCd.', '..ddddd..'],
+    { C: '#6b4423', h: '#8d6e4a', k: '#3b2414', d: '#4a2e17' }],
+  pastel: [['.cEcEcEcEcEc.', 'cEEEEEEEEEEEc', 'EEEEEEEEEEEEE', 'EEEEhEEEEEhEE', 'EEEEEEEEEEEEE', '.ccccccccccc.'],
+    { E: '#e8b04b', c: '#c98a2b', h: '#f3cf7f' }],
+  estrela: [['....S....', '....S....', '...SSS...', 'SSSSCSSSS', '.SSSSSSS.', '..SSSSS..', '..SS.SS..', '.SS...SS.', '.S.....S.'], null],
+};
+
+function drawAmmo(key, x, y, dir) {
+  const [rows, pal] = AMMO_ART[key];
+  const p = pal || { S: (t >> 2) % 2 ? '#ffd23f' : '#fff3b0', C: '#ffffff' };
+  sprite(ctx, rows, p, Math.round(x) - (rows[0].length >> 1), Math.round(y) - (rows.length >> 1), dir < 0);
 }
 
 function drawAim(p) {
   const a = (p.angle * Math.PI) / 180, h = hand(p), n = 3 + Math.round(p.force / 12);
   for (let k = 1; k <= n; k++) {
     if ((k + (t >> 2)) % 3 === 0) continue;
-    rect(ctx, h.x + Math.cos(a) * k * 3 * p.dir, h.y - Math.sin(a) * k * 3, 1, 1, colorOf(p.side));
+    rect(ctx, h.x + Math.cos(a) * k * 6 * p.dir - 1, h.y - Math.sin(a) * k * 6 - 1, 2, 2, colorOf(p.side));
   }
-  if ((t >> 4) % 2) text(ctx, 'v', p.x, p.y - 22 + bob, colorOf(p.side), 1, 'center');
+  if ((t >> 4) % 2) stext(ctx, 'v', p.x, p.y - 46 + bob, colorOf(p.side), 2, 'center');
 }
 
 function drawPanel(p) {
-  const bw = 96, bh = 31, x = p.side === 0 ? 3 : W - bw - 3, y = TOP + 3, col = colorOf(p.side);
+  const bw = 150, bh = 44, x = p.side === 0 ? 6 : W - bw - 6, y = TOP + 6, col = colorOf(p.side);
   ctx.globalAlpha = 0.85; rect(ctx, x, y, bw, bh, '#05050c'); ctx.globalAlpha = 1;
   box(ctx, x, y, bw, bh, null, col);
+  box(ctx, x + 2, y + 2, bw - 4, bh - 4, null, shade(col, -0.55));
   const key = ammoList(p)[p.ammo];
   const rows = [['angulo', String(p.angle)], ['forca', String(p.force)], ['tiro', AMMO[key].name]];
   rows.forEach(([label, val], i) => {
-    const yy = y + 4 + i * 8, active = p.field === i && phase === 'aim';
-    text(ctx, (active ? '>' : ' ') + label, x + 3, yy, active ? '#ffffff' : '#6b7280');
-    text(ctx, val, x + bw - 4, yy, active ? col : '#9ca3af', 1, 'right');
+    const yy = y + 8 + i * 11, active = p.field === i && phase === 'aim';
+    text(ctx, (active ? '> ' : '  ') + label, x + 6, yy, active ? '#ffffff' : '#6b7280');
+    text(ctx, val, x + bw - 8, yy, active ? col : '#9ca3af', 1, 'right');
   });
-  if (isCpu(p.side)) text(ctx, 'pensando', x + bw / 2, y + bh + 2, CPU_COLOR, 1, 'center');
+  if (isCpu(p.side)) text(ctx, 'pensando...', x + bw / 2, y + bh + 4, CPU_COLOR, 1, 'center');
 }
 
 function drawHud() {
   rect(ctx, 0, 0, W, TOP, '#000000cc');
+  rect(ctx, 0, TOP, W, 1, '#ffffff22');
   for (let i = 0; i < 2; i++) {
-    const right = i === 1, x = right ? W - 3 : 3, col = colorOf(i);
-    text(ctx, nameOf(i), x, 3, col, 1, right ? 'right' : 'left');
-    const nx = right ? W - 3 - nameOf(i).length * 4 - 4 - ROUNDS * 7 : 3 + nameOf(i).length * 4 + 4;
+    const right = i === 1, x = right ? W - 6 : 6, col = colorOf(i), nw = textWidth(nameOf(i));
+    text(ctx, nameOf(i), x, 8, col, 1, right ? 'right' : 'left');
+    const nx = right ? W - 6 - nw - 8 - ROUNDS * 14 : 6 + nw + 8;
     for (let k = 0; k < ROUNDS; k++) {
       const won = right ? k >= ROUNDS - wins[i] : k < wins[i];
-      drawAmmo('sardinha', nx + 3 + k * 7, 5, 1);
-      if (!won) { ctx.globalAlpha = 0.75; rect(ctx, nx + k * 7, 3, 6, 4, '#000000'); ctx.globalAlpha = 1; }
+      drawAmmo('sardinha', nx + 6 + k * 14, 11, 1);
+      if (!won) { ctx.globalAlpha = 0.75; rect(ctx, nx + k * 14, 8, 12, 7, '#000000'); ctx.globalAlpha = 1; }
     }
   }
   // vento
-  if (!S.wind) text(ctx, 'sem vento', W / 2, 3, '#9ca3af', 1, 'center');
+  if (!S.wind) text(ctx, 'sem vento', W / 2, 8, '#9ca3af', 1, 'center');
   else {
-    text(ctx, `vento ${Math.abs(wind)}`, W / 2 - 4, 3, '#9ca3af', 1, 'right');
-    const len = Math.abs(wind) * 3, dir = Math.sign(wind), x0 = W / 2 + 2;
-    if (!wind) text(ctx, '-', x0 + 4, 3, '#9ca3af');
+    text(ctx, `vento ${Math.abs(wind)}`, W / 2 - 6, 8, '#9ca3af', 1, 'right');
+    const len = Math.abs(wind) * 5, dir = Math.sign(wind), x0 = W / 2 + 4;
+    if (!wind) text(ctx, '-', x0 + 6, 8, '#9ca3af');
     else {
       const sx = dir > 0 ? x0 : x0 + len;
-      rect(ctx, Math.min(sx, sx + dir * len), 5, len, 1, '#ffffff');
+      rect(ctx, Math.min(sx, sx + dir * len), 11, len, 1, '#ffffff');
       const tip = sx + dir * len;
-      rect(ctx, tip - dir * 2, 4, 1, 3, '#ffffff'); rect(ctx, tip - dir, 5, 1, 1, '#ffffff');
+      for (let k = 1; k <= 3; k++) rect(ctx, tip - dir * k, 11 - k, 1, k * 2 + 1, '#ffffff');
     }
   }
 }
@@ -601,31 +626,31 @@ function drawHud() {
 function drawScene() {
   drawSky(ctx, S.id, t);
   terrain.draw(ctx, bob);
-  if (terrain.antenna && (t >> 5) % 2) rect(ctx, terrain.antenna.x, terrain.antenna.y + bob, 1, 1, '#ff4d6d');
+  if (terrain.antenna && (t >> 5) % 2) rect(ctx, terrain.antenna.x - 1, terrain.antenna.y + bob, 3, 2, '#ff4d6d');
   // rastro do ultimo arremesso de cada um
   ctx.globalAlpha = 0.45;
-  if (!Wx.noTrace) for (let i = 0; i < 2; i++) for (let k = 0; k < traces[i].length; k += 2) rect(ctx, traces[i][k].x, traces[i][k].y, 1, 1, colorOf(i));
+  if (!Wx.noTrace) for (let i = 0; i < 2; i++) for (const d of traces[i]) rect(ctx, d.x, d.y, 1, 1, colorOf(i));
   ctx.globalAlpha = 1;
   for (const p of peng) drawPenguin(p);
-  for (const pr of projs) drawAmmo(pr.key, pr.x, pr.y, pr.vx >= 0 ? 1 : -1, pr.child ? 0.6 : 1);
-  for (const pr of projs) if (pr.y < TOP) text(ctx, '^', pr.x, TOP + 2, '#ffffff', 1, 'center');
+  for (const pr of projs) drawAmmo(pr.key, pr.x, pr.y, pr.vx >= 0 ? 1 : -1);
+  for (const pr of projs) if (pr.y < TOP) text(ctx, '^', pr.x, TOP + 4, '#ffffff', 1, 'center');
   drawFront(ctx, terrain, t);
   drawWeather();
   for (const d of debris) rect(ctx, d.x, d.y, 1, 1, d.c);
-  for (const p of particles) rect(ctx, p.x, p.y, 1, 1, p.col);
-  for (const p of popups) stext(ctx, p.s, p.x, p.y, p.col, 1, 'center');
+  for (const p of particles) rect(ctx, p.x, p.y, 2, 2, p.col);
+  for (const p of popups) stext(ctx, p.s, p.x, p.y, p.col, 2, 'center');
 }
 
 // ---------- Clima ----------
 function updateWeather() {
   if (Wx.id === 'chuva' || Wx.id === 'inverno') {
-    const rain = Wx.id === 'chuva', want = rain ? 110 : 70;
-    while (drops.length < want) drops.push({ x: R(-20, W + 20), y: drops.length < want / 2 && !drops.started ? R(0, H) : R(-20, 0), s: R(0.6, 1.4) });
+    const rain = Wx.id === 'chuva', want = rain ? 180 : 120;
+    while (drops.length < want) drops.push({ x: R(-40, W + 40), y: drops.length < want / 2 && !drops.started ? R(0, H) : R(-20, 0), s: R(0.6, 1.4) });
     drops.started = true;
     for (const d of drops) {
-      d.x += wind * (rain ? 0.25 : 0.35) * d.s + (rain ? 0 : Math.sin((t + d.s * 99) / 20) * 0.3);
-      d.y += rain ? 4.5 * d.s : 0.8 * d.s;
-      if (d.y > H || d.x < -30 || d.x > W + 30) { d.y = R(-20, 0); d.x = R(-20, W + 20); }
+      d.x += wind * (rain ? 0.5 : 0.7) * d.s + (rain ? 0 : Math.sin((t + d.s * 99) / 20) * 0.6);
+      d.y += rain ? 9 * d.s : 1.6 * d.s;
+      if (d.y > H || d.x < -60 || d.x > W + 60) { d.y = R(-40, 0); d.x = R(-40, W + 40); }
     }
     if (rain) {
       if (lightning > 0) lightning--;
@@ -637,77 +662,77 @@ function updateWeather() {
 function drawWeather() {
   if (Wx.tint) { ctx.globalAlpha = Wx.alpha * (Wx.id === 'sol' ? 1 + Math.sin(t / 40) * 0.3 : 1); rect(ctx, 0, 0, W, H, Wx.tint); ctx.globalAlpha = 1; }
   if (Wx.id === 'chuva') {
-    const slant = Math.round(wind * 0.25);
-    for (const d of drops) { rect(ctx, d.x, d.y, 1, 3, '#9fc5e8'); if (slant) rect(ctx, d.x - slant, d.y - 2, 1, 2, '#9fc5e8'); }
+    const slant = Math.round(wind * 0.5);
+    for (const d of drops) { rect(ctx, d.x, d.y, 1, 6, '#9fc5e8'); if (slant) rect(ctx, d.x - slant, d.y - 4, 1, 4, '#9fc5e8'); }
     if (lightning > 8 || lightning === 4) { ctx.globalAlpha = 0.5; rect(ctx, 0, 0, W, H, '#ffffff'); ctx.globalAlpha = 1; }
   } else if (Wx.id === 'inverno') {
-    for (const d of drops) rect(ctx, d.x, d.y, d.s > 1.1 ? 2 : 1, d.s > 1.1 ? 2 : 1, '#ffffff');
+    for (const d of drops) { const z = d.s > 1.1 ? 3 : 2; rect(ctx, d.x, d.y, z, z, '#ffffff'); }
   } else if (Wx.id === 'sol') {
     for (let k = 0; k < 4; k++) { // brilho do sol
       ctx.globalAlpha = 0.06;
-      rect(ctx, 0, 0, 60 + k * 30, 30 + k * 15, '#fff3b0');
+      rect(ctx, 0, 0, 120 + k * 60, 60 + k * 30, '#fff3b0');
     }
     ctx.globalAlpha = 1;
   }
 }
 
 function drawWeatherPick() {
-  rect(ctx, 0, 0, W, H, '#0a0a1f');
+  L.rect(ctx, 0, 0, 320, 180, '#0a0a1f');
   wavyTitle(ctx, 'PENGUIN DUEL', 10, COLORS, t);
-  text(ctx, `${SCENES[sel].name}: escolha o clima`, W / 2, 32, SCENES[sel].accent, 1, 'center');
+  L.text(ctx, `${SCENES[sel].name}: escolha o clima`, 160, 32, SCENES[sel].accent, 1, 'center');
   WEATHER.forEach((w, i) => {
     const y = 46 + i * 34, active = i === weatherSel;
-    box(ctx, 60, y, 200, 28, active ? '#1a1a3a' : '#10101f', active ? ((t >> 3) % 2 ? w.col : shade(w.col, 0.4)) : '#25254a');
-    if (active) text(ctx, '>', 52, y + 11, w.col);
+    L.box(ctx, 60, y, 200, 28, active ? '#1a1a3a' : '#10101f', active ? ((t >> 3) % 2 ? w.col : shade(w.col, 0.4)) : '#25254a');
+    if (active) L.text(ctx, '>', 52, y + 11, w.col);
     // icone
     const ix = 70, iy = y + 6;
     if (w.id === 'sol') {
-      rect(ctx, ix + 3, iy + 3, 10, 10, '#ffd23f');
-      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 + t / 40; rect(ctx, ix + 7.5 + Math.cos(a) * 8, iy + 7.5 + Math.sin(a) * 8, 1, 1, '#ffd23f'); }
+      L.rect(ctx, ix + 3, iy + 3, 10, 10, '#ffd23f');
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 + t / 40; L.rect(ctx, ix + 7.5 + Math.cos(a) * 8, iy + 7.5 + Math.sin(a) * 8, 1, 1, '#ffd23f'); }
     } else if (w.id === 'inverno') {
-      rect(ctx, ix + 1, iy + 4, 14, 5, '#cfe8ff'); rect(ctx, ix + 4, iy + 2, 8, 3, '#cfe8ff');
-      for (let k = 0; k < 4; k++) rect(ctx, ix + ((k * 5 + t / 4) % 16), iy + 11 + (k % 2) * 3, 1, 1, '#ffffff');
+      L.rect(ctx, ix + 1, iy + 4, 14, 5, '#cfe8ff'); L.rect(ctx, ix + 4, iy + 2, 8, 3, '#cfe8ff');
+      for (let k = 0; k < 4; k++) L.rect(ctx, ix + ((k * 5 + t / 4) % 16), iy + 11 + (k % 2) * 3, 1, 1, '#ffffff');
     } else {
-      rect(ctx, ix + 1, iy + 3, 14, 5, '#6b7280'); rect(ctx, ix + 4, iy + 1, 8, 3, '#6b7280');
-      for (let k = 0; k < 5; k++) rect(ctx, ix + 1 + k * 3, iy + 9 + ((t >> 1) + k * 3) % 7, 1, 2, '#4dabf7');
+      L.rect(ctx, ix + 1, iy + 3, 14, 5, '#6b7280'); L.rect(ctx, ix + 4, iy + 1, 8, 3, '#6b7280');
+      for (let k = 0; k < 5; k++) L.rect(ctx, ix + 1 + k * 3, iy + 9 + ((t >> 1) + k * 3) % 7, 1, 2, '#4dabf7');
     }
-    stext(ctx, w.name, 92, y + 6, '#ffffff', 1);
-    text(ctx, w.desc, 92, y + 16, '#9ca3af');
+    L.stext(ctx, w.name, 92, y + 6, '#ffffff', 1);
+    L.text(ctx, w.desc, 92, y + 16, '#9ca3af');
   });
-  text(ctx, 'enter jogar   esc voltar', W / 2, H - 8, '#6b7280', 1, 'center');
+  L.text(ctx, 'enter jogar   esc voltar', 160, 180 - 8, '#6b7280', 1, 'center');
 }
 
 function drawModes() {
-  rect(ctx, 0, 0, W, H, '#0a0a1f');
+  L.rect(ctx, 0, 0, 320, 180, '#0a0a1f');
   ctx.globalAlpha = 0.07;
   for (let i = 0; i < 24; i++) {
-    const x = (i * 41) % W, y = ((t * 0.15 * (1 + (i % 3)) + i * 53) % (H + 16)) - 16;
-    rect(ctx, x, y, 6, 6, COLORS[i % COLORS.length]);
+    const x = (i * 41) % 320, y = ((t * 0.15 * (1 + (i % 3)) + i * 53) % (180 + 16)) - 16;
+    L.rect(ctx, x, y, 6, 6, COLORS[i % COLORS.length]);
   }
   ctx.globalAlpha = 1;
   wavyTitle(ctx, 'PENGUIN DUEL', 10, COLORS, t);
-  text(ctx, 'escolha o modo', W / 2, 32, '#9ca3af', 1, 'center');
+  L.text(ctx, 'escolha o modo', 160, 32, '#9ca3af', 1, 'center');
   const items = [['contra o computador', '1 jogador'], ['2 jogadores', 'revezando no mesmo teclado']];
   items.forEach(([a, b], i) => {
     const y = 50 + i * 30, active = i === modeSel, col = i ? '#ffd23f' : '#9ad8ff';
-    box(ctx, 70, y, 180, 24, active ? '#1a1a3a' : '#10101f', active ? ((t >> 3) % 2 ? col : shade(col, 0.4)) : '#25254a');
-    if (active) text(ctx, '>', 62, y + 10, col);
-    stext(ctx, a, 80, y + 5, '#ffffff', 1);
-    text(ctx, b, 80, y + 14, '#9ca3af');
+    L.box(ctx, 70, y, 180, 24, active ? '#1a1a3a' : '#10101f', active ? ((t >> 3) % 2 ? col : shade(col, 0.4)) : '#25254a');
+    if (active) L.text(ctx, '>', 62, y + 10, col);
+    L.stext(ctx, a, 80, y + 5, '#ffffff', 1);
+    L.text(ctx, b, 80, y + 14, '#9ca3af');
   });
   // dois pinguins se encarando
   const jump = Math.round(Math.abs(Math.sin(t / 15)) * 3);
-  sprite(ctx, PENG, PENG_PAL, 96, 132 - jump);
-  sprite(ctx, PENG, PENG_PAL, 215, 132 - (jump ? 0 : 2), true);
-  rect(ctx, 80, 145, 160, 3, '#e3f2fd');
-  const fx = 110 + ((t * 1.5) % 100), fy = 128 - Math.sin(((fx - 110) / 100) * Math.PI) * 20;
+  sprite(ctx, PENG, PENG_PAL, 192, 290 - SH - jump * 2);
+  sprite(ctx, PENG, PENG_PAL, 431, 290 - SH - (jump ? 0 : 4), true);
+  L.rect(ctx, 80, 145, 160, 3, '#e3f2fd');
+  const fx = 220 + ((t * 3) % 200), fy = 256 - Math.sin(((fx - 220) / 200) * Math.PI) * 40;
   drawAmmo('sardinha', fx, fy, 1);
-  text(ctx, 'enter escolher   esc portal   m som   f tela cheia', W / 2, H - 8, '#6b7280', 1, 'center');
+  L.text(ctx, 'enter escolher   esc portal   m som   f tela cheia   v linhas', 160, 180 - 8, '#6b7280', 1, 'center');
 }
 
 function draw() {
   ctx.save();
-  if (shake) ctx.translate(Math.round(Math.random() * 2 - 1), Math.round(Math.random() * 2 - 1));
+  if (shake) ctx.translate(Math.round(Math.random() * 4 - 2), Math.round(Math.random() * 4 - 2));
 
   if (mode === 'modes') drawModes();
   else if (mode === 'weather') drawWeatherPick();
@@ -727,18 +752,18 @@ function draw() {
       drawPanel(peng[turn]);
     }
     if (mode === 'play' && banner > 0) {
-      ctx.globalAlpha = 0.6; rect(ctx, 0, 62, W, 30, '#000000'); ctx.globalAlpha = 1;
-      stext(ctx, `rodada ${round}`, W / 2, 66, a, 2, 'center');
-      text(ctx, `vez de ${nameOf(turn)}`, W / 2, 82, colorOf(turn), 1, 'center');
+      ctx.globalAlpha = 0.6; L.rect(ctx, 0, 62, 320, 30, '#000000'); ctx.globalAlpha = 1;
+      L.stext(ctx, `rodada ${round}`, 160, 66, a, 2, 'center');
+      L.text(ctx, `vez de ${nameOf(turn)}`, 160, 82, colorOf(turn), 1, 'center');
     }
     if (mode === 'ready') {
-      ctx.globalAlpha = 0.75; rect(ctx, 0, 40, W, 92, '#000000'); ctx.globalAlpha = 1;
-      stext(ctx, `cenario ${lvl + 1}`, W / 2, 46, a, 2, 'center');
-      stext(ctx, S.name, W / 2, 61, '#ffffff', 3, 'center');
-      text(ctx, S.desc, W / 2, 82, '#9ca3af', 1, 'center');
-      text(ctx, `${Wx.name}   melhor de 3   arma local: ${AMMO[S.local].name}`, W / 2, 92, '#ffffff', 1, 'center');
-      text(ctx, 'esq/dir escolhe   cima/baixo ajusta', W / 2, 106, a, 1, 'center');
-      if ((t >> 4) % 2) text(ctx, 'z, espaco ou enter arremessa', W / 2, 116, a, 1, 'center');
+      ctx.globalAlpha = 0.75; L.rect(ctx, 0, 40, 320, 92, '#000000'); ctx.globalAlpha = 1;
+      L.stext(ctx, `cenario ${lvl + 1}`, 160, 46, a, 2, 'center');
+      L.stext(ctx, S.name, 160, 61, '#ffffff', 3, 'center');
+      L.text(ctx, S.desc, 160, 82, '#9ca3af', 1, 'center');
+      L.text(ctx, `${Wx.name}   melhor de 3   arma local: ${AMMO[S.local].name}`, 160, 92, '#ffffff', 1, 'center');
+      L.text(ctx, 'esq/dir escolhe   cima/baixo ajusta', 160, 106, a, 1, 'center');
+      if ((t >> 4) % 2) L.text(ctx, 'z, espaco ou enter arremessa', 160, 116, a, 1, 'center');
     } else if (mode === 'pause') {
       pauseDialog(ctx, pauseSel, a);
     } else if (mode === 'round' && modeT > 30) {
@@ -773,7 +798,7 @@ function draw() {
       ], '#ffd23f', 72, 220);
     }
   }
-  if (isMuted()) text(ctx, 'mudo', W / 2, ['modes', 'profile', 'select', 'weather'].includes(mode) ? H - 16 : TOP + 3, '#ff4d6d', 1, 'center');
+  if (isMuted()) L.text(ctx, 'mudo', 160, ['modes', 'profile', 'select', 'weather'].includes(mode) ? 180 - 16 : 14, '#ff4d6d', 1, 'center');
   ctx.restore();
 }
 

@@ -1,10 +1,17 @@
-// Tela pixelada com escala inteira + fonte bitmap 3x5 embutida (sem arquivos externos).
+// Tela pixelada com escala inteira + fontes bitmap embutidas (sem arquivos externos).
+// Duas resoluções lógicas: 320x180 (fonte 3x5, jogos antigos) e 640x360 (fonte 5x7 com acentos).
+// W, H e HI são atualizados por createScreen(); quem importa sempre vê o valor atual.
 import { isCapturingText } from './input.js';
+import { save } from './save.js';
 
-export const W = 320;
-export const H = 180;
+export let W = 320;
+export let H = 180;
+export let HI = false; // true em 640x360
 
-export function createScreen(w = W, h = H) {
+export function createScreen(w = 320, h = 180) {
+  W = w;
+  H = h;
+  HI = w >= 640;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -29,6 +36,16 @@ export function createScreen(w = W, h = H) {
     if (window.vintage?.toggleFullscreen) window.vintage.toggleFullscreen();
     else if (document.fullscreenElement) document.exitFullscreen?.();
     else document.documentElement.requestFullscreen?.().catch(() => {});
+  });
+
+  // V = liga/desliga as linhas de varredura (a escolha fica salva)
+  const scan = (on) => document.body.classList.toggle('no-scanlines', !on);
+  scan(save.settings().scanlines !== false);
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyV' || e.repeat || isCapturingText()) return;
+    const on = save.settings().scanlines === false;
+    save.setSettings({ scanlines: on });
+    scan(on);
   });
 
   // Converte posição do mouse para coordenadas lógicas da tela
@@ -113,30 +130,105 @@ const FONT = {
   '*': '000101010101000', '#': '101111101111101', '_': '000000000000111',
 };
 
-function normalize(str) {
-  return String(str).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+// ---------- Fonte 5x7 (640x360), com acentos ----------
+// Para um caractere novo, adicione as 7 linhas de 5 pixels aqui.
+const FONT7 = {
+  A: '01110100011000111111100011000110001',  B: '11110100011000111110100011000111110',
+  C: '01110100011000010000100001000101110',  D: '11110100011000110001100011000111110',
+  E: '11111100001000011110100001000011111',  F: '11111100001000011110100001000010000',
+  G: '01110100011000010111100011000101111',  H: '10001100011000111111100011000110001',
+  I: '01110001000010000100001000010001110',  J: '00111000100001000010000101001001100',
+  K: '10001100101010011000101001001010001',  L: '10000100001000010000100001000011111',
+  M: '10001110111010110101100011000110001',  N: '10001100011100110101100111000110001',
+  O: '01110100011000110001100011000101110',  P: '11110100011000111110100001000010000',
+  Q: '01110100011000110001101011001001101',  R: '11110100011000111110101001001010001',
+  S: '01111100001000001110000010000111110',  T: '11111001000010000100001000010000100',
+  U: '10001100011000110001100011000101110',  V: '10001100011000110001100010101000100',
+  W: '10001100011000110101101011010101010',  X: '10001100010101000100010101000110001',
+  Y: '10001100011000101010001000010000100',  Z: '11111000010001000100010001000011111',
+  0: '01110100011001110101110011000101110',  1: '00100011000010000100001000010001110',
+  2: '01110100010000100010001000100011111',  3: '11111000100010000010000011000101110',
+  4: '00010001100101010010111110001000010',  5: '11111100001111000001000011000101110',
+  6: '00110010001000011110100011000101110',  7: '11111000010001000100010000100001000',
+  8: '01110100011000101110100011000101110',  9: '01110100011000101111000010001001100',
+  ' ': '00000000000000000000000000000000000',  '.': '00000000000000000000000000110001100',
+  ',': '00000000000000000000011000010001000',  ':': '00000011000110000000011000110000000',
+  '!': '00100001000010000100001000000000100',  '?': '01110100010000100010001000000000100',
+  '-': '00000000000000001110000000000000000',  '/': '00001000010001000100010001000010000',
+  '<': '00010001000100010000010000010000010',  '>': '01000001000001000001000100010001000',
+  '^': '00100010101000100000000000000000000',  '+': '00000001000010011111001000010000000',
+  "'": '00100001000100000000000000000000000',  '(': '00010001000100001000010000010000010',
+  ')': '01000001000001000010000100010001000',  '=': '00000000001111100000111110000000000',
+  '*': '00000001001010101110101010010000000',  '#': '01010010101111101010111110101001010',
+  '_': '00000000000000000000000000000011111',  '%': '11000110010001000100010001001100011',
+};
+// Acentos (2 linhas de 5 pixels): em cima da letra, e a cedilha embaixo
+const MARKS = {
+  '\u0301': '0001000100', '\u0300': '0100000100', '\u0302': '0010001010',
+  '\u0303': '0110110110', '\u0308': '0101000000', '\u0327': '0010001100',
+};
+
+// Lista de [caractere, acento] em maiúsculas; a fonte 3x5 descarta os acentos
+function glyphs(str) {
+  const out = [];
+  for (const ch of String(str).normalize('NFD').toUpperCase()) {
+    if (/[\u0300-\u036f]/.test(ch)) { if (HI && out.length) out[out.length - 1][1] = ch; }
+    else out.push([ch, null]);
+  }
+  return out;
 }
 
+// Medidas da fonte atual: largura do passo e altura da letra (sem escala)
+export const fontW = () => (HI ? 6 : 4);
+export const fontH = () => (HI ? 7 : 5);
+
 export function textWidth(str, scale = 1) {
-  const s = normalize(str);
-  return s.length ? s.length * 4 * scale - scale : 0;
+  const n = glyphs(str).length;
+  return n ? n * fontW() * scale - scale : 0;
 }
 
 export function text(ctx, str, x, y, color = '#fff', scale = 1, align = 'left') {
-  const s = normalize(str);
-  const width = textWidth(s, scale);
+  const gs = glyphs(str);
+  const width = gs.length ? gs.length * fontW() * scale - scale : 0;
   if (align === 'center') x = Math.round(x - width / 2);
   else if (align === 'right') x = Math.round(x - width);
   ctx.fillStyle = color;
-  for (let i = 0; i < s.length; i++) {
-    const g = FONT[s[i]];
-    if (!g) continue;
-    const ox = x + i * 4 * scale;
-    for (let p = 0; p < 15; p++) {
-      if (g.charCodeAt(p) === 49) ctx.fillRect(ox + (p % 3) * scale, y + ((p / 3) | 0) * scale, scale, scale);
+  const [font, cols, rows] = HI ? [FONT7, 5, 7] : [FONT, 3, 5];
+  const px = (bits, ox, oy, n) => {
+    for (let p = 0; p < n; p++) {
+      if (bits.charCodeAt(p) === 49) ctx.fillRect(ox + (p % cols) * scale, oy + ((p / cols) | 0) * scale, scale, scale);
     }
-  }
+  };
+  gs.forEach(([ch, mark], i) => {
+    const g = font[ch];
+    if (!g) return;
+    const ox = x + i * fontW() * scale;
+    px(g, ox, y, cols * rows);
+    if (mark && MARKS[mark]) px(MARKS[mark], ox, mark === '\u0327' ? y + 7 * scale : y - 3 * scale, 10);
+  });
 }
+
+// Desenho em coordenadas de 320x180 em qualquer resolução: posições multiplicadas por k,
+// bordas finas de 1px e a fonte da resolução atual centrada no espaço da fonte 3x5.
+// Usado por ui.js e profiles.js para que as mesmas telas sirvam às duas resoluções.
+const LO_SCALE = [0, 1, 3, 4, 6, 7];
+export const lo = {
+  get k() { return W / 320; },
+  get w() { return 320; },
+  get h() { return 180; },
+  scale: (s) => (HI ? LO_SCALE[s] ?? Math.round((s * 10) / 7) : s),
+  rect(ctx, x, y, w, h, c) { const k = W / 320; rect(ctx, x * k, y * k, w * k, h * k, c); },
+  box(ctx, x, y, w, h, fill, border) { const k = W / 320; box(ctx, x * k, y * k, w * k, h * k, fill, border); },
+  block(ctx, x, y, s, c) { const k = W / 320; block(ctx, x * k, y * k, s * k, c); },
+  // Converte (x, y, escala) da tela antiga para a atual
+  pos(x, y, scale = 1) {
+    const k = W / 320, s = lo.scale(scale);
+    return [x * k, Math.round(y * k + (5 * scale * k - fontH() * s) / 2), s];
+  },
+  textWidth: (str, scale = 1) => textWidth(str, lo.scale(scale)) / (W / 320),
+  text(ctx, str, x, y, color, scale = 1, align) { const [a, b, s] = lo.pos(x, y, scale); text(ctx, str, a, b, color, s, align); },
+  stext(ctx, str, x, y, color, scale = 1, align, shadow) { const [a, b, s] = lo.pos(x, y, scale); stext(ctx, str, a, b, color, s, align, shadow); },
+};
 
 // Texto com sombra de 1px
 export function stext(ctx, str, x, y, color = '#fff', scale = 1, align = 'left', shadow = '#000') {

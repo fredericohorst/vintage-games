@@ -1,7 +1,11 @@
 // Peças de interface comuns a todos os jogos: seleção de fase, diálogos e menu de pausa.
-import { W, H, rect, box, block, text, stext, shade } from './render.js';
+// Desenhadas em coordenadas de 320x180 com `lo`, servem às duas resoluções (320x180 e 640x360).
+import { lo, shade } from './render.js';
 import { input } from './input.js';
 import { sfx } from './audio.js';
+
+const { rect, box, block, text, stext } = lo;
+const W = 320, H = 180;
 
 export const PAUSE_ITEMS = ['Continuar', 'Reiniciar fase', 'Escolher fase', 'Sair para o portal'];
 
@@ -68,5 +72,5 @@ export function drawLevelSelect(ctx, { title, colors, levels, sel, progress, t, 
     text(ctx, locked ? 'bloqueada' : lv.desc, x + 26, y + bh - 8, locked ? '#4b5563' : '#9ca3af');
     if (!locked) text(ctx, `rec ${progress.best[i] || 0}`, x + bw - 6, y + 4, '#ffd23f', 1, 'right');
   });
-  text(ctx, 'enter jogar   esc trocar jogador   m som   f tela cheia', W / 2, H - 8, '#6b7280', 1, 'center');
+  text(ctx, 'enter jogar   esc trocar jogador   m som   f tela cheia   v linhas', W / 2, H - 8, '#6b7280', 1, 'center');
 }

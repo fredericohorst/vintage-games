@@ -34,3 +34,8 @@ body::after {
     rgba(0, 0, 0, 0.18) var(--px, 4px)
   );
 }
+
+/* Tecla V desliga as linhas (a escolha fica salva) */
+body.no-scanlines::after {
+  display: none;
+}

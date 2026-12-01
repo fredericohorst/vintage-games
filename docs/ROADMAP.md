@@ -18,16 +18,16 @@ App Electron com ícone, a base compartilhada (input, loop, áudio, save, render
 ### ✅ M2: Pixel Jumper (plataforma)
 Pip, um robozinho, em 5 fases: Prado, Floresta (molas), Caverna (morcegos e blocos que desmoronam), Castelo (lava e plataformas móveis) e o chefe Golem (3 pisões na cabeça). Tem gemas, lanternas de checkpoint, 3 corações e 3 vidas, e pontuação por gemas, inimigos e tempo. A base ganhou `tiles.js`, `ui.js` e `sprite()`.
 
-### ⬜ M3: Mais nitidez (640x360)
-Dobrar a resolução lógica de 320x180 para **640x360**, mantendo o visual retrô com o dobro de detalhe (sprites, fonte e efeitos mais finos). A escala continua inteira nas telas comuns: 720p = 2x, **1080p = 3x**, 1440p = 4x e 4K = 6x.
-- `render.js` passa a aceitar as duas resoluções; cada jogo diz qual usa (`createScreen(640, 360)`). Os jogos atuais seguem funcionando em 320x180 sem mudança.
-- Fonte bitmap 5x7 com acentos para a resolução nova (a 3x5 continua para os jogos antigos).
-- `ui.js` e `profiles.js` (seleção de fase, diálogos, pausa e jogadores) desenhados também em 640x360, com o mesmo visual.
-- Linhas de varredura opcionais: uma tecla liga e desliga, e a escolha fica salva.
-- Portal em 640x360, com cards e ícones maiores.
+### ✅ M3: Mais nitidez (640x360)
+Resolução lógica de **640x360** além da 320x180, com o visual retrô e o dobro de detalhe. A escala continua inteira nas telas comuns: 720p = 2x, **1080p = 3x**, 1440p = 4x e 4K = 6x.
+- ✅ `render.js` aceita as duas resoluções; cada jogo diz qual usa (`createScreen(640, 360)`). Os jogos em 320x180 seguem funcionando sem mudança.
+- ✅ Fonte bitmap 5x7 com acentos (á à â ã é ê í ó ô õ ú ç) para a resolução nova; a 3x5 continua para os jogos antigos.
+- ✅ `ui.js` e `profiles.js` (seleção de fase, diálogos, pausa e jogadores) desenhados nas duas resoluções com `lo`, com o mesmo visual e bordas e texto mais finos.
+- ✅ Linhas de varredura opcionais: a tecla **V** liga e desliga, e a escolha fica salva.
+- ✅ Portal em 640x360, com cards maiores, ícones em 2x e mais informação (gênero, número de fases e recorde).
+- ✅ **Penguin Duel** convertido: terreno de 640x360 (crateras, gelo, prédios e árvores com o dobro de detalhe), pinguim e munições redesenhados em 2x.
 - Os jogos novos, a começar pelas corridas do M4, já nascem em 640x360.
-- Conversão gradual dos jogos prontos, por ordem de ganho: Penguin Duel (terreno com o dobro de detalhe), Star Defender, Pixel Jumper e Block Drop.
-- Pronto quando: o portal e pelo menos um jogo rodam em 640x360, nítidos em 1080p e 1440p, e os outros jogos continuam funcionando.
+- ⬜ Conversão gradual dos outros jogos, por ordem de ganho: Star Defender, Pixel Jumper, Block Drop, Snake Quest e Brick Breaker.
 
 ### ⬜ M4: Corrida (2 jogos)
 Física de arcade, sem simulação: aceleração, curva e derrapagem simples, que respondem bem no teclado. Os dois jogos dividem um motor de estrada pseudo-3D (segmentos projetados com curvas e subidas, câmera atrás do veículo), que fica em `src/engine/` para ser reaproveitado. Os dois usam `slots: 3`.
@@ -37,9 +37,11 @@ Física de arcade, sem simulação: aceleração, curva e derrapagem simples, qu
   - Faixas de turbo na pista, uma barra de energia que serve de escudo e de nitro, e batidas que tiram energia em vez de parar a nave.
   - 4 pistas com algo novo em cada uma (ex.: saltos, pista que some, campo de minas, chefe rival); é preciso terminar entre os 3 primeiros para liberar a próxima.
 - **Formula Pixel (F1 retrô)** (nome provisório): fórmula 1 no estilo das corridas pseudo-3D do fim dos anos 80, com câmera baixa atrás do carro e retrovisor.
-  - Circuitos com o traçado de pistas reais, começando por **Interlagos** e **Monaco**, mais 1 a 3 outras (ex.: Monza, Suzuka). Só o traçado e o nome do lugar; nada de marcas, equipes ou pilotos reais.
-  - Câmbio automático ou manual, largada com semáforo, rivais com estilos diferentes e pit stop opcional nas fases finais.
-  - Modo campeonato: pontos por posição em cada corrida, e terminar no pódio libera o próximo circuito.
+  - 5 circuitos com o traçado de pistas reais: **Interlagos**, **Monaco**, **Monza**, **Suzuka** e **Xangai** (China). Só o traçado e o nome do lugar; nada de marcas, equipes ou pilotos reais.
+  - **Sem fases para liberar** (exceção à regra das fases): qualquer circuito pode ser escolhido desde o início. O save guarda o melhor tempo de volta e a melhor posição em cada pista.
+  - **Escolha de carro**: 4 carros iguais no desempenho, só a pintura muda, inspirada nas cores das equipes do fim dos anos 80, sem nomes nem logos: vermelho e branco; todo vermelho; multicolorido (verde, azul, amarelo e vermelho); azul e branco.
+  - Câmbio automático ou manual, largada com semáforo, rivais com estilos diferentes e pit stop opcional.
+  - Modo campeonato (opcional): os 5 circuitos em sequência, com pontos por posição em cada corrida.
 
 ### ✅ M5: Arcades rápidos
 - ✅ **Star Defender**: nave com rolagem lateral em 4 setores (Cinturão, Nebulosa, Estação e Núcleo), com ondas definidas em `levels.js` e um chefe por setor (Mineradora, Medusa, Fortaleza e Nave-mãe, esta em 2 fases). Tem arma com 3 níveis, escudo, bombas e power-ups.
