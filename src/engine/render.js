@@ -19,14 +19,18 @@ export function createScreen(w = 320, h = 180) {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
+  // Escala em pixels reais da tela (Retina = 2 por ponto). Inteira quando ocupa quase toda a
+  // tela (pixels todos iguais); senão estica até preencher, para não sobrar faixa preta.
   function fit() {
-    const raw = Math.min(innerWidth / w, innerHeight / h);
-    const s = raw >= 1 ? Math.floor(raw) : raw;
-    canvas.style.width = `${w * s}px`;
-    canvas.style.height = `${h * s}px`;
-    document.documentElement.style.setProperty('--px', `${Math.max(2, Math.round(s))}px`);
+    const dpr = devicePixelRatio || 1;
+    const raw = Math.min((innerWidth * dpr) / w, (innerHeight * dpr) / h);
+    const s = raw >= 1 && Math.floor(raw) / raw >= 0.9 ? Math.floor(raw) : raw;
+    canvas.style.width = `${(w * s) / dpr}px`;
+    canvas.style.height = `${(h * s) / dpr}px`;
+    document.documentElement.style.setProperty('--px', `${Math.max(2, Math.round(s / dpr))}px`);
   }
   addEventListener('resize', fit);
+  matchMedia(`(resolution: ${devicePixelRatio || 1}dppx)`).addEventListener?.('change', fit);
   fit();
 
   // F = alterna tela cheia (funciona no navegador e no app Electron)

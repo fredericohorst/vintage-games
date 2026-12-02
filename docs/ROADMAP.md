@@ -19,7 +19,7 @@ App Electron com ícone, a base compartilhada (input, loop, áudio, save, render
 Pip, um robozinho, em 5 fases: Prado, Floresta (molas), Caverna (morcegos e blocos que desmoronam), Castelo (lava e plataformas móveis) e o chefe Golem (3 pisões na cabeça). Tem gemas, lanternas de checkpoint, 3 corações e 3 vidas, e pontuação por gemas, inimigos e tempo. A base ganhou `tiles.js`, `ui.js` e `sprite()`.
 
 ### ✅ M3: Mais nitidez (640x360)
-Resolução lógica de **640x360** além da 320x180, com o visual retrô e o dobro de detalhe. A escala continua inteira nas telas comuns: 720p = 2x, **1080p = 3x**, 1440p = 4x e 4K = 6x.
+Resolução lógica de **640x360** além da 320x180, com o visual retrô e o dobro de detalhe. A escala é calculada em pixels reais da tela (Retina conta 2x) e fica inteira nas telas comuns: 720p = 2x, **1080p = 3x**, 1440p = 4x e 4K = 6x. Quando a escala inteira deixaria mais de 10% de faixa preta (ex.: MacBook em tela cheia), a imagem estica até preencher.
 - ✅ `render.js` aceita as duas resoluções; cada jogo diz qual usa (`createScreen(640, 360)`). Os jogos em 320x180 seguem funcionando sem mudança.
 - ✅ Fonte bitmap 5x7 com acentos (á à â ã é ê í ó ô õ ú ç) para a resolução nova; a 3x5 continua para os jogos antigos.
 - ✅ `ui.js` e `profiles.js` (seleção de fase, diálogos, pausa e jogadores) desenhados nas duas resoluções com `lo`, com o mesmo visual e bordas e texto mais finos.
